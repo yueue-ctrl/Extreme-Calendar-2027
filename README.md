@@ -1,34 +1,30 @@
 # Life Asterisk
 
-一个只在本机运行的 Mac 桌面时间挂件。从出生日期开始，每个已度过的时间单元对应一个人生阶段星号；阶段越往后，交叉线越多。圆点代表此刻，灰点代表计划中的未来。
+[简体中文](README.zh-CN.md)
 
-![深色时间轴](docs/screenshots/timeline-dark.png)
+Life Asterisk is a Mac desktop companion that turns the time you’ve lived into a field of stars. It starts with your birthday. Each stage of your life adds a new asterisk shape, building a personal pattern that grows with you.
 
-## 安装与更新
+Move between years, months, days, hours, minutes, and seconds. Look back at a chapter, find where you are now, or leave it quietly on your desktop. Native frosted glass, gently breathing stars, and everything saved on your Mac. No account or internet connection needed.
 
-**当前只提供本地构建的 Apple Silicon Mac 应用，没有发布 App Store 或 GitHub Release 安装包。** GitHub 的 **Code → Download ZIP** 下载的是源码，不是可双击运行的应用。
+[Install](#install) | [Run locally](#run-locally) | [Features](#features) | [Compatibility & limits](#compatibility--limits) | [中文完整使用指南](README.zh-CN.md)
 
-已经拿到 `Life-Asterisk-macOS.zip` 时：
+![Life Asterisk in Dark Mode](docs/screenshots/timeline-dark.png)
 
-1. 双击 ZIP 解压，找到 **Life Asterisk.app**。
-2. 把整个 `.app` 拖进 Finder 的「应用程序」，双击打开。不要进入 `.app/Contents` 单独运行里面的可执行文件。
-3. 应用不显示 Dock 图标；在屏幕顶部菜单栏找星号，点击 **Show Life Asterisk** 显示窗口。
-4. 更新前先从星号菜单选择 **Quit Life Asterisk**，替换 `.app` 后重新打开。重复打开多份会产生多个菜单栏图标。
+## Install
 
-<details>
-<summary>Mac 本地应用实拍</summary>
+The current build is a **local Apple Silicon Mac app**, targeting macOS 13 or later. There is no App Store listing or downloadable GitHub Release yet. GitHub’s **Code → Download ZIP** gives you source code, not an installer.
 
-<img src="docs/screenshots/overview.png" alt="Mac 原生窗口实拍" width="420">
+If you already have `Life-Asterisk-macOS.zip`:
 
-</details>
+1. Unzip it and move **Life Asterisk.app** into **Applications**.
+2. Open the app. Look for the asterisk in the menu bar; there is no Dock icon.
+3. Choose **Show Life Asterisk** to bring the window forward.
 
-本项目在工作目录生成的应用位于 `build/Life Asterisk.app`，压缩包位于 `build/Life-Asterisk-macOS.zip`。这两个产物不提交到 Git。
+For updates, choose **Quit Life Asterisk**, replace the entire `.app`, and reopen it. Do not launch the executable inside the app bundle. This is an ad-hoc signed, unnotarized build; another Mac may block it. You can build it yourself using the steps below.
 
-这是本地临时签名版本，**没有 Apple Developer ID 签名或公证**。其他 Mac 可能被 Gatekeeper 拦截，不能保证直接双击安装；不要关闭系统安全保护。可在自己的 Mac 上按下文从源码构建。
+## Run locally
 
-### 从源码构建
-
-需要 Apple Silicon Mac、Xcode Command Line Tools（包含 Swift），测试另需 Node.js。首次使用可运行 `xcode-select --install` 安装 Apple 开发工具。
+On an Apple Silicon Mac, install Xcode Command Line Tools (`xcode-select --install`), then:
 
 ```bash
 git clone https://github.com/yueue-ctrl/Extreme-Calendar-2027.git
@@ -37,104 +33,80 @@ bash macos/build.sh
 open "build/Life Asterisk.app"
 ```
 
-不需要 npm 依赖、账号或运行网页服务器。构建脚本自动完成资源复制和本地签名。打包分享文件：
+No npm dependencies or web server are needed. The app is created at `build/Life Asterisk.app`. To create a ZIP:
 
 ```bash
 ditto -c -k --sequesterRsrc --keepParent \
   "build/Life Asterisk.app" "build/Life-Asterisk-macOS.zip"
 ```
 
-### 哪些设备能用？
+Build output stays local and is excluded from Git.
 
-| 设备 / 系统 | 当前状态 |
+## Features
+
+### Your life, at different scales
+
+**Unit** changes the time represented by each cell, from one year down to one second. **Cell** changes its physical size, with 48px as the default. Scroll to explore; changing units keeps the present in view.
+
+A filled cell takes the shape of its life stage. A solid dot marks the present, and muted dots continue toward your planned future dates. Each line breathes independently, with a soft glow that builds naturally where lines overlap.
+
+![Light Mode and timeline controls](docs/screenshots/timeline-light.png)
+
+The count reads **current cell / total cells + unit**. The sun / moon switches appearance. The solid-dot button returns to now, and the animated asterisk opens your stages.
+
+### Chapters you can edit
+
+Set your birthday, name your stages, and choose their dates. Shared boundaries keep adjacent stages connected. Add a future stage or leave the final one ongoing. Click **Save** to keep stage edits.
+
+![Life stage editor](docs/screenshots/life-stages.png)
+
+The calendar lets you jump directly to a month and year. A stage’s asterisk gains one evenly spaced line with each new chapter.
+
+![Date picker](docs/screenshots/date-picker.png)
+
+**Background opacity** adjusts the material without fading the stars or text, and saves automatically. The title and close button stay visible while the list scrolls.
+
+![Background opacity and sticky title](docs/screenshots/appearance-scroll.png)
+
+### At home on your desktop
+
+Drag the top empty area to move the window, or hold **Option ⌥** and drag anywhere. Drag an edge or corner to resize freely; minimum size is 500 × 400.
+
+Click the menu-bar asterisk for these controls:
+
+![Menu-bar controls](docs/screenshots/menu-bar.png)
+
+| Menu item | What it does |
 | --- | --- |
-| Apple Silicon Mac（M 系列），macOS 13+ | 唯一现成构建类型：arm64 `.app` / ZIP；已在开发用 Mac 启动验证，未逐一测试所有系统版本 |
-| Intel Mac | 没有 x86_64 或 Universal 安装包；当前 arm64 包不能运行 |
-| Windows / Linux | 没有桌面安装包；只能尝试网页预览，无法贴桌面或透出壁纸 |
-| iPhone / iPad / Android | 没有 App，也没有桌面小组件；网页可尝试打开，但未作为移动端产品测试 |
-| macOS 12 或更早 | 不支持当前构建 |
+| **Show Life Asterisk** | Brings the app forward as a normal window |
+| **Keep on Desktop** | Places it behind other app windows; click again to turn this off |
+| **Quit Life Asterisk** | Exits the app and removes its menu-bar icon |
 
-最低构建目标为 macOS 13，并不代表所有旧系统、显示器或系统辅助功能组合都已验证。不同系统可能有不同的毛玻璃表现。
+Feature screenshots above use the local web preview. The native app uses macOS glass; the browser uses a simulated wallpaper. [See the native window and complete instructions →](README.zh-CN.md#安装与更新)
 
-## 菜单栏与窗口操作
+## Compatibility & limits
 
-点击 Mac 顶部菜单栏的星号，打开下面的菜单（本地 Mac 实拍）：
-
-![菜单栏设置](docs/screenshots/menu-bar.png)
-
-| 菜单项 | 作用 |
+| Platform | Availability |
 | --- | --- |
-| **Show Life Asterisk** | 显示并激活普通窗口；从桌面层返回前面 |
-| **Keep on Desktop** | 勾选后放到桌面层，其他应用窗口可以盖住它；再次点击取消 |
-| **Quit Life Asterisk** | 完全退出应用和菜单栏图标 |
+| Apple Silicon Mac, macOS 13+ | Current arm64 build; launch-tested on the development Mac, not every supported OS version |
+| Intel Mac | No Intel or Universal package |
+| Windows / Linux | No desktop app; web preview only, without desktop placement or native glass |
+| iPhone / iPad / Android | No app or widget; mobile browsers are not a tested product target |
+| macOS 12 or earlier | Not supported by the current build |
 
-- **移动：**拖动顶部空白处，或按住 **Option ⌥** 在任意位置拖动。
-- **调整宽高：**拖动四边或四角，自由改变比例；最小尺寸 500 × 400。
-- **浏览：**滚轮 / 触控板上下滑动只滚动网格，不改变单位。
-- **多桌面：**窗口配置为可出现在各个 Space；全屏应用、Stage Manager 等组合尚未全面测试。
+- Dates use **America/New_York**. Birth time and timezone settings are not available yet.
+- Years and months follow birthday anniversaries; days follow calendar dates. Hours and finer units count actual elapsed seconds. A cell spanning two stages uses the stage at its start.
+- The total includes the current unfinished cell and any planned future dates. This is a personal timeline, not a lifespan prediction.
+- Data stays on the device. Native and browser storage are separate. No cloud sync, import / export, or built-in backup. Stage edits require **Save**; appearance changes save automatically.
+- This is a desktop window, not a system widget or live wallpaper. Desktop mode can be covered by other windows. No launch at login, automatic updates, notifications, or reminders.
+- Window size, position, and desktop mode are not restored after restart. Multi-display, full-screen, and Stage Manager combinations are not comprehensively tested.
+- Dense grids cost more to render. Visible cells and light textures are cached, animation is capped around 30fps, and pauses when settings are open or the page is hidden. Full occlusion detection and long-term power benchmarks are still pending.
 
-## 功能说明
+[完整中文说明与使用限制](README.zh-CN.md#当前限制与注意事项)
 
-下列功能图为本地网页预览截图，控件与 Mac 应用相同；网页的背景是模拟壁纸，真正的桌面毛玻璃仅存在于 `.app`。
+## Development
 
-### 时间尺度、尺寸与此刻
-
-| 位置 | 操作 |
-| --- | --- |
-| **Unit** | 只通过滑条切换 Year → Month → Day → Hour → Minute → Second；每 Cell 对应一个标准单位 |
-| **Cell** | 选择 4、8、12、16、24、32、48、64 个物理像素的尺寸，默认 48 |
-| **太阳 / 月亮图标** | 切换 Light / Dark Mode |
-| **数量** | `目前所在单元 / 时间轴总单元数 + 单位`，不是已完成单元数；今天仍在进行中 |
-| **实心圆图标** | 跳到此刻，保留当前单位 |
-| **动画星号图标** | 打开 Life stages |
-
-![浅色时间轴与顶部控件](docs/screenshots/timeline-light.png)
-
-格子位置不随尺度切换做缩放变形，时间填充边界以约 380ms 过渡。空间不足时向下滚动，空间有余时留白；为对齐窗口边缘，基础间距之外的余量均分到行、列间隙。每条星号线保持固定方向，两端以独立平滑噪声轻微伸缩；系统开启“减少动态效果”时停止呼吸动画。
-
-截图中为了展示圆点与星号结构，镜头位于时间轴后段，因此可见的星号可能属于同一阶段。向上滚动能看到早期阶段，不是所有阶段都使用同一种图形。
-
-### 人生阶段
-
-![阶段编辑](docs/screenshots/life-stages.png)
-
-- 编辑 **Date of Birth**，时间轴起点同步变化。
-- 每行可修改阶段名称、开始和结束日期，× 删除阶段。
-- **Add stage** 添加下一阶段，可把日期改到未来。
-- 相邻阶段共享切换日期；改动边界会同步到相邻阶段，日期必须递增。
-- 最后阶段可填写计划结束日期，或点击 **Ongoing** 持续到现在。
-- **Save** 保存阶段数据。关闭窗口不会自动保存阶段编辑；只有透明度和明暗模式自动保存。
-- 星号依次使用 1、2、3…条穿过中心的均匀交叉线，不按年份重置。
-
-默认演示：2002-10-18 出生，依次为 Childhood、Primary School、Middle School、High School、Undergraduate、Graduate School，计划结束于 2027-06-30。可以全部修改。
-
-### 日期选择
-
-![日期选择器](docs/screenshots/date-picker.png)
-
-点击日期旁的日历图标，选择年份、月份和具体日期，也可以直接在日期输入框内编辑。日期弹层选择后立即更新预览；仍需 **Save** 才永久保存阶段数据。
-
-### 透明度与滚动标题
-
-![透明度与固定标题](docs/screenshots/appearance-scroll.png)
-
-**Background opacity** 位于 Add stage / Save 下方，0–100%，默认 65%。只改变背景材质，星号与文字保持清晰；调整后自动保存。标题和关闭叉号保持在浮层顶部，重叠区域渐变模糊。
-
-## 当前限制与注意事项
-
-- **时间按纽约时区计算**，尚无时区和出生时刻设置。出生日期按当天零点处理。
-- 年、月按出生日期的周年 / 周月累计；不足的月日会落到当月末日。日按日历日期，小时及更细单位按实际经过的秒数累计，因此夏令时切换日可能是 23 或 25 小时。
-- 一个 Cell 跨越阶段时，使用 **该 Cell 开始时**所属阶段的图形；粗尺度不会把一个 Cell 拆成多个阶段。
-- 总数包括今天这个未完成单元，并延伸到已填写的未来边界。它是计划时间轴，不代表预计寿命；没有预设死亡日期或剩余寿命推算。
-- 数据只存在本机；Mac 应用与浏览器预览各自保存，**不互相同步**。没有云同步、登录、导入导出或备份按钮。清理浏览器数据会丢失网页设置，原生偏好也应自行备份。
-- 阶段编辑的即时预览不等于保存；明暗模式和透明度则实时保存。删除阶段后需保存才持久化。
-- 不是系统 Widget、动态壁纸或始终置顶工具；桌面模式会被其他窗口覆盖。没有开机自启、自动更新、通知、日程提醒。
-- 窗口位置、大小和桌面模式尚未持久化；重启后恢复默认窗口。
-- 小 Cell / 高密度屏幕会增加绘制负担。已有约 30fps 限制、光线纹理与可见格子缓存；打开设置或隐藏页面时暂停动画，但没有完整的遮挡检测，也未完成长期功耗基准测试。
-- 没有触控板缩放切换单位或秒以下的时间尺度。调单位只用 Unit 滑条。
-- 应用本身没有远程 API、账号和遥测；离线即可使用。照片示例不是读取你的桌面壁纸，原生背景由 macOS 材质提供。
-
-## 开发与检查
+Vanilla HTML / CSS / JavaScript, wrapped in Swift AppKit / WKWebView. No frontend framework, account system, remote API, or telemetry.
 
 ```bash
 node --test *.test.js
@@ -142,4 +114,4 @@ bash macos/build.sh
 codesign --verify --deep --strict "build/Life Asterisk.app"
 ```
 
-纯 HTML / CSS / JavaScript + Swift AppKit / WKWebView，无前端框架。`macos/` 是应用外壳，`docs/screenshots/` 保存说明截图，`build/` 是忽略提交的本地产物。
+`macos/` contains the native shell, `docs/screenshots/` contains the guide images, and `build/` contains ignored local artifacts.
