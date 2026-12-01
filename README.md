@@ -70,7 +70,11 @@ Open **Life stages** with the asterisk icon at the top right, then scroll below 
 
 Drag the top empty area to move the window, or hold **Option ⌥** and drag anywhere. Drag an edge or corner to resize freely; minimum size is 500 × 400.
 
-Click the menu-bar asterisk for these controls:
+Life Asterisk lives in the **macOS menu bar at the top right of your screen**. Look for the asterisk beside your other status icons; the app has no Dock icon. The icon is marked below (menu-bar crop and app window arranged together).
+
+![Where to find the Life Asterisk menu-bar icon](docs/screenshots/menu-bar-location.png)
+
+Click that asterisk for these controls:
 
 ![Menu-bar controls](docs/screenshots/menu-window.png)
 
@@ -80,7 +84,13 @@ Click the menu-bar asterisk for these controls:
 | **Keep on Desktop** | Places it behind other app windows; click again to turn this off |
 | **Quit Life Asterisk** | Exits the app and removes its menu-bar icon |
 
-Screenshots show the native Mac app in Dark Mode. Each complete window is placed on a neutral background so its rounded corners stay visible; the menu is shown as an inset. [See the native window and complete instructions →](README.zh-CN.md#安装与更新推荐本地构建)
+Screenshots show the native Mac app. Each complete window is placed on a neutral background so its rounded corners stay visible; the menu is shown as an inset. [See the native window and complete instructions →](README.zh-CN.md#安装与更新推荐本地构建)
+
+### A lighter view
+
+Prefer a bright background? Click the moon / sun icon to switch to **Light Mode**: black asterisks on a light surface, with the same timeline and glow controls.
+
+![Life Asterisk in Light Mode](docs/screenshots/timeline-light.png)
 
 ## Compatibility & limits
 
