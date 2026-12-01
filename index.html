@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 · 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#181818;font-family:Arial,"PingFang SC",sans-serif}main{height:100dvh;display:flex;flex-direction:column;padding:40px 5vw 25px;overflow:hidden}header{display:flex;align-items:baseline;gap:24px;min-height:95px}h1{font-size:clamp(48px,7vw,86px);font-weight:500;letter-spacing:-.065em;margin:0;cursor:pointer}#context{font-size:18px;color:#777}#year{font:inherit;letter-spacing:inherit;border:0;background:transparent;color:inherit;cursor:pointer;padding:0;outline-offset:5px}#clock{font-size:13px;margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}#now{font-size:13px;border:1px solid #ccc;padding:7px 12px;white-space:nowrap}#now:hover{border-color:#222}#now:focus-visible{outline:2px solid #222;outline-offset:3px}header{flex-wrap:wrap}#unit{white-space:nowrap}@media(max-width:600px){#clock{margin-left:0}#now{margin-left:auto}header{gap:8px}}#view{flex:1;min-height:0;position:relative;overflow:auto;overflow-y:scroll;overscroll-behavior:contain}#surface{position:relative;min-height:100%}canvas{position:sticky;top:0;display:block;image-rendering:pixelated}footer{display:flex;align-items:center;gap:16px;padding-top:18px;flex-wrap:wrap;flex-shrink:0}#metrics{display:flex;gap:20px;flex-wrap:wrap;width:100%;font-size:12px;color:#777;font-variant-numeric:tabular-nums;padding-bottom:4px}#metrics span{white-space:nowrap}#scale{width:min(240px,40vw);accent-color:#222;height:2px;cursor:pointer}#unit{font-size:12px;min-width:90px}#ruler{width:90px;height:8px;border:1px solid #999;border-top:0;position:relative}#ruler:after{content:'';position:absolute;left:50%;height:4px;bottom:0;border-left:1px solid #999}button:disabled{opacity:.25;cursor:default}button{border:0;background:none;color:#555;font:20px Arial;cursor:pointer;padding:5px 8px}@media(max-width:600px){main{padding:24px 20px 20px}header{min-height:90px;gap:15px}#context{font-size:13px}footer{gap:8px}}
+</style>
+</head>
+<body><main><header><h1><select id="year" aria-label="年份"><option>2026</option><option>2027</option></select></h1><span id="context"></span><span id="clock" role="timer"></span><button id="now" aria-label="定位到此刻">此刻</button></header><div id="view"><div id="surface"><canvas aria-label="时间像素网格，滚动浏览，点击切换至更细单位"></canvas></div></div><footer><button id="out" aria-label="缩小">−</button><input id="scale" aria-label="每物理像素的时间单位" type="range" min="0" max="3" step="1" value="0"><button id="in" aria-label="放大">+</button><span id="ruler"></span><span id="unit">1 Pixel = 1 Day</span><div id="metrics"><span id="resolution"></span><span id="available"></span><span id="capacity"></span></div></footer></main>
+<script src="capacity.js"></script>
+<script>
+'use strict';
+const {UNITS,layout,yearRange,indexAt}=TimeCapacity;
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const view=document.querySelector('#view'),surface=document.querySelector('#surface'),slider=document.querySelector('#scale');
+const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+let now=Date.now(),year=Number(formatter.formatToParts(now).find(p=>p.type==='year').value)===2027?2027:2026;
+let level=0,geometry=null,following=false;
+const unit=()=>UNITS[level];
+const range=()=>yearRange(year);
+const count=()=>Math.ceil((range().end-range().start)/(unit().seconds*1000));
+function measure(){
+ const dpr=window.devicePixelRatio,rect=view.getBoundingClientRect();
+ // Align the canvas origin to the device pixel lattice as well as its dimensions.
+ const insetX=(Math.ceil(rect.left*dpr)-rect.left*dpr)/dpr;
+ const insetY=(Math.ceil(rect.top*dpr)-rect.top*dpr)/dpr;
+ geometry=layout(Math.max(0,view.clientWidth-insetX),Math.max(0,view.clientHeight-insetY),dpr,count());
+ canvas.style.transform=`translate(${insetX}px,${insetY}px)`;
+ canvas.width=geometry.physicalWidth;canvas.height=geometry.physicalHeight;
+ canvas.style.width=geometry.physicalWidth/geometry.dpr+'px';
+ canvas.style.height=geometry.physicalHeight/geometry.dpr+'px';
+ surface.style.height=(geometry.contentHeight/geometry.dpr+insetY)+'px';
+ document.querySelector('#resolution').textContent=`Resolution: 1 Pixel = 1 ${unit().name}`;
+ document.querySelector('#available').textContent=`Available Pixels: ${geometry.availablePixels.toLocaleString('en-US')}`;
+ document.querySelector('#capacity').textContent=`Time Capacity: ${geometry.availablePixels.toLocaleString('en-US')} ${unit().name}${geometry.availablePixels===1?'':'s'}`;
+ document.querySelector('#unit').textContent=`1 Pixel = 1 ${unit().name}`;
+ document.querySelector('#year').value=year;
+}
+function timeIndex(time){return Math.max(0,Math.min(count()-1,Math.floor((time-range().start)/(unit().seconds*1000))))}
+function topTime(){if(!geometry||!geometry.columns)return range().start;return range().start+Math.floor(view.scrollTop*geometry.dpr/2)*geometry.columns*unit().seconds*1000}
+function locate(time){if(!geometry.columns)return;const index=timeIndex(time);view.scrollTop=Math.floor(index/geometry.columns)*2/geometry.dpr;}
+function draw(){
+ if(!geometry)return;
+ const p=Object.fromEntries(formatter.formatToParts(now).map(p=>[p.type,p.value]));
+ document.querySelector('#clock').textContent=`${+p.month}月${+p.day}日 ${p.hour}:${p.minute}:${p.second}`;
+ document.querySelector('#now').setAttribute('aria-pressed',String(following));
+ document.querySelector('#context').textContent='';
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ if(!geometry.columns||!geometry.rows)return;
+ const offset=Math.floor(view.scrollTop*geometry.dpr/2)*2,firstRow=Math.floor(offset/2);
+ const lastRow=Math.ceil((offset+geometry.physicalHeight)/2);
+ const completed=Math.floor((now-range().start)/(unit().seconds*1000));
+ // Only visible pixels are painted; the entire year remains scrollable.
+ for(let row=firstRow;row<lastRow;row++){
+ const end=Math.min(count(),(row+1)*geometry.columns);
+ for(let i=row*geometry.columns;i<end;i++){
+ ctx.fillStyle=i<completed?'#b8b8b8':'#e4e4e4';
+ ctx.fillRect((i%geometry.columns)*2,row*2-offset,1,1);
+ }
+ }
+}
+function setLevel(next,anchor){
+ const time=anchor??(following?now:topTime());
+ level=Math.max(0,Math.min(3,Math.round(next)));slider.value=level;
+ document.querySelector('#in').disabled=level===3;document.querySelector('#out').disabled=level===0;
+ measure();locate(time);draw();
+}
+slider.oninput=()=>setLevel(+slider.value);
+document.querySelector('#in').onclick=()=>setLevel(level+1);
+document.querySelector('#out').onclick=()=>setLevel(level-1);
+document.querySelector('#year').onchange=e=>{following=false;year=+e.target.value;setLevel(level,range().start)};
+document.querySelector('#now').onclick=()=>{now=Date.now();const y=+formatter.formatToParts(now).find(p=>p.type==='year').value;year=y===2027?2027:2026;following=true;setLevel(3,now)};
+view.addEventListener('scroll',()=>draw(),{passive:true});
+view.addEventListener('wheel',e=>{
+ if(!e.ctrlKey&&!e.metaKey){following=false;return}
+ e.preventDefault();setLevel(level+(e.deltaY<0?1:-1));
+},{passive:false});
+let press=null;
+canvas.addEventListener('pointerdown',e=>{press={x:e.clientX,y:e.clientY,scroll:view.scrollTop}});
+canvas.addEventListener('pointerup',e=>{
+ if(!press||Math.hypot(e.clientX-press.x,e.clientY-press.y)>5||Math.abs(view.scrollTop-press.scroll)>1)return;
+ press=null;const rect=canvas.getBoundingClientRect();
+ const i=indexAt(e.clientX-rect.left,e.clientY-rect.top,view.scrollTop,geometry,count());
+ if(i<0||level===3)return;
+ following=false;setLevel(level+1,range().start+i*unit().seconds*1000);
+});
+view.addEventListener('touchstart',()=>{following=false},{passive:true});
+view.addEventListener('keydown',()=>{following=false});view.tabIndex=0;
+window.addEventListener('keydown',e=>{
+ if(e.target===slider||e.target.tagName==='SELECT')return;
+ if(e.key==='+'||e.key==='='){e.preventDefault();setLevel(level+1)}
+ if(e.key==='-'||e.key==='Escape'){e.preventDefault();setLevel(level-1)}
+});
+function resized(){const anchor=following?now:topTime();measure();locate(anchor);draw()}
+new ResizeObserver(resized).observe(view);
+// DPR can change independently of CSS dimensions when moving between displays.
+let densityQuery;
+function watchDensity(){densityQuery=matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);densityQuery.addEventListener('change',()=>{resized();watchDensity()},{once:true})}
+watchDensity();setLevel(0,range().start);
+setInterval(()=>{now=Date.now();if(following){const y=+formatter.formatToParts(now).find(p=>p.type==='year').value;if((y===2026||y===2027)&&year!==y){year=y;measure()}locate(now)}draw()},250);
+</script></body></html>
