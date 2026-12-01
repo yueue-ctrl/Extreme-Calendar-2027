@@ -70,13 +70,13 @@ Open **Life stages** with the asterisk icon at the top right, then scroll below 
 
 Drag the top empty area to move the window, or hold **Option ⌥** and drag anywhere. Drag an edge or corner to resize freely; minimum size is 500 × 400.
 
-Life Asterisk lives in the **macOS menu bar at the top right of your screen**. Look for the asterisk beside your other status icons; the app has no Dock icon. The icon is marked below (menu-bar crop and app window arranged together).
+Life Asterisk lives in the **macOS menu bar at the top right of your screen**. Look for the asterisk beside your other status icons; the app has no Dock icon. The icon is marked in the menu-bar close-up below.
 
-![Where to find the Life Asterisk menu-bar icon](docs/screenshots/menu-bar-location.png)
+![Menu bar location — Life Asterisk icon](docs/screenshots/menu-bar-location.png)
 
 Click that asterisk for these controls:
 
-![Menu-bar controls](docs/screenshots/menu-window.png)
+![Click the asterisk to show the app controls](docs/screenshots/menu-window.png)
 
 | Menu item | What it does |
 | --- | --- |
@@ -84,7 +84,7 @@ Click that asterisk for these controls:
 | **Keep on Desktop** | Places it behind other app windows; click again to turn this off |
 | **Quit Life Asterisk** | Exits the app and removes its menu-bar icon |
 
-Screenshots show the native Mac app. Each complete window is placed on a neutral background so its rounded corners stay visible; the menu is shown as an inset. [See the native window and complete instructions →](README.zh-CN.md#安装与更新推荐本地构建)
+Screenshots show the native Mac app. Each complete window is placed on a neutral background so its rounded corners stay visible. The menu-bar close-ups above show where to click and the controls that appear. [See the native window and complete instructions →](README.zh-CN.md#安装与更新推荐本地构建)
 
 ### A lighter view
 
