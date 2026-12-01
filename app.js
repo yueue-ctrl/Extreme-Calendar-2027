@@ -106,6 +106,13 @@ function setZoom(next){
  draw();
 }
 function dot(x,y,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,geometry.cellSize/2,0,Math.PI*2);ctx.fill()}
+function glowDot(x,y){
+ const radius=geometry.cellSize*.68,color=theme==='dark'?'255,255,255':'0,0,0';
+ const glow=ctx.createRadialGradient(x,y,0,x,y,radius);
+ glow.addColorStop(0,`rgba(${color},.92)`);glow.addColorStop(.18,`rgba(${color},.72)`);
+ glow.addColorStop(.45,`rgba(${color},.27)`);glow.addColorStop(.75,`rgba(${color},.07)`);glow.addColorStop(1,`rgba(${color},0)`);
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
+}
 function visualBoundary(value){
  if(!transition||!geometry.columns)return value;
  const first=rowOffset()*geometry.columns;
@@ -140,7 +147,7 @@ function paint(value){
  const nextCol=(col+1)%g.columns,nextRow=row+(nextCol===0?1:0);
  const x=(col+(nextCol-col)*fraction)*g.pitch+g.cellSize/2;
  const y=(row-firstRow+(nextRow-row)*fraction)*g.pitch+g.cellSize/2;
- if(y>=0&&y<=g.physicalHeight&&x<=g.physicalWidth)dot(x,y,theme==='dark'?'#fff':'#333');
+ if(y>=0&&y<=g.physicalHeight&&x<=g.physicalWidth)glowDot(x,y);
 }
 let lastPaint=0;
 function scheduleFrame(){

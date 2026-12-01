@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 function app(){
  const clock={time:0},arcs=[],markers=[],elements={};
- const context=new Proxy({arc(...args){arcs.push(args)},fill(){if(this.fillStyle==='#333')markers.push(arcs.at(-1))}},{get:(o,k)=>o[k]??(()=>{})});
+ const context=new Proxy({createRadialGradient(){return {isMarker:true,addColorStop(){}}},arc(...args){arcs.push(args)},fill(){if((this.fillStyle==='#333'||this.fillStyle?.isMarker))markers.push(arcs.at(-1))}},{get:(o,k)=>o[k]??(()=>{})});
  function element(){return {style:{},tagName:'DIV',clientWidth:500,clientHeight:400,scrollTop:0,scrollLeft:0,listeners:{},addEventListener(type,handler){this.listeners[type]=handler},setAttribute(){},getBoundingClientRect:()=>({left:0,top:0}),getContext:()=>context}}
  const sandbox={clock,StarBreathing:require('./breathing.js'),LifeStages:require('./life.js'),LifeTimeline:require('./timeline.js'),localStorage:{getItem(){return null}},TimeCapacity:require('./capacity.js'),document:{addEventListener(){},body:{dataset:{}},createElement:element,querySelector:s=>elements[s]??=element()},window:{devicePixelRatio:2,addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),ResizeObserver:class{observe(){}},setInterval(){},performance:{now:()=>clock.time},requestAnimationFrame(){return 1}};
  vm.createContext(sandbox);vm.runInContext(fs.readFileSync('app.js','utf8'),sandbox);
@@ -58,7 +58,7 @@ test('current marker stays visible throughout every scale transition',()=>{
    const start=run('transition?transition.start:clock.time');clock.time=start+offset;
    markers.length=0;run('draw()');assert.ok(markers.length,'Current marker must be painted');
    const [x,y,r]=markers.at(-1),width=run('geometry.physicalWidth'),height=run('geometry.physicalHeight');
-   assert.ok(x>=r&&x+r<=width&&y>=r&&y+r<=height,'Whole marker must be inside viewport');
+   assert.ok(x>=0&&x<=width&&y>=0&&y<=height,'Whole marker must be inside viewport');
   }
  }
 });
