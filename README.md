@@ -9,31 +9,26 @@ Move between years, months, days, hours, minutes, and seconds. Look back at a ch
 
 ![Life Asterisk in Dark Mode](docs/screenshots/timeline-dark.png)
 
-## Install
+## Install — build on your Mac
 
-**[Download Life Asterisk v0.1.0 for Mac · Apple Silicon](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/download/v0.1.0/Life-Asterisk-macOS-AppleSilicon.zip)**
+**Local building is the recommended installation method.** Downloaded preview apps are not signed with an Apple Developer ID or notarized, and can be blocked by macOS. They are not a reliable one-click installer.
 
-Requires an M-series Mac running macOS 13 or later. [Release notes and assets](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/tag/v0.1.0). No Intel or Windows package is available. GitHub’s **Code → Download ZIP** gives you source code, not the app.
+Requires an **Apple Silicon (M-series) Mac with macOS 13+**. Install Apple's command-line developer tools once:
 
-After downloading `Life-Asterisk-macOS-AppleSilicon.zip`:
+```bash
+xcode-select --install
+```
 
-1. Unzip it and move **Life Asterisk.app** into **Applications**.
-2. Open the app. Look for the asterisk in the menu bar; there is no Dock icon.
-3. Choose **Show Life Asterisk** to bring the window forward.
+Download the complete project using **Code → Download ZIP**, unzip it, and open Terminal in that folder. You do not have to use Git. Run:
 
-### If macOS blocks the first launch
+```bash
+bash macos/build.sh
+open "build/Life Asterisk.app"
+```
 
-This early build is locally signed and **not notarized by Apple**. A warning such as “Apple could not verify Life Asterisk is free of malware” can prevent it from opening.
+The build creates your own locally signed app at `build/Life Asterisk.app`. You can then move the whole app into Applications. Look for the menu-bar asterisk and choose **Show Life Asterisk**. No npm dependencies or web server are needed; Node.js is only needed to run the tests.
 
-If you trust this download and the message is about missing verification:
-
-1. Click **Done**, not **Move to Trash**.
-2. Open **System Settings → Privacy & Security**.
-3. Find the Life Asterisk notice and click **Open Anyway**. Follow the confirmation prompts; administrator authentication may be required.
-
-A malware detection warning or managed-device restriction is different. Do not disable system security. [Apple’s official guidance](https://support.apple.com/en-us/102445).
-
-For updates, choose **Quit Life Asterisk**, replace the entire `.app`, and reopen it.
+To update, choose **Quit Life Asterisk**, get the latest source, and rebuild. Local building does not provide Apple notarization or guarantee acceptance under organization-managed security policies. Preview ZIPs remain available under [Releases](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases) for testing, with the same unsigned-app limitation.
 
 ## Features
 
@@ -57,7 +52,9 @@ The calendar lets you jump directly to a month and year. A stage’s asterisk ga
 
 ![Date picker](docs/screenshots/date-picker.png)
 
-**Background opacity** adjusts the material without fading the stars or text, and saves automatically. The title and close button stay visible while the list scrolls.
+**Star blur** controls the softness of the stars, from 0% (crisp lines, no halo) to 100%. The bright core and glow are stronger at nonzero settings, while each endpoint keeps its independent breathing motion. The setting saves automatically.
+
+**Background opacity** ranges from 0% to 100%, including both endpoints, and adjusts the material without fading the stars or text. Changes save automatically. The title and close button stay visible while the list scrolls.
 
 ![Background opacity and sticky title](docs/screenshots/appearance-scroll.png)
 
@@ -75,7 +72,7 @@ Click the menu-bar asterisk for these controls:
 | **Keep on Desktop** | Places it behind other app windows; click again to turn this off |
 | **Quit Life Asterisk** | Exits the app and removes its menu-bar icon |
 
-Feature screenshots above use the local web preview. The native app uses macOS glass; the browser uses a simulated wallpaper. [See the native window and complete instructions →](README.zh-CN.md#安装与更新)
+Feature screenshots above use the local web preview. The native app uses macOS glass; the browser uses a simulated wallpaper. [See the native window and complete instructions →](README.zh-CN.md#安装与更新推荐本地构建)
 
 ## Compatibility & limits
 
@@ -90,18 +87,14 @@ Feature screenshots above use the local web preview. The native app uses macOS g
 - Dates use **America/New_York**. Birth time and timezone settings are not available yet.
 - Years and months follow birthday anniversaries; days follow calendar dates. Hours and finer units count actual elapsed seconds. A cell spanning two stages uses the stage at its start.
 - The total includes the current unfinished cell and any planned future dates. This is a personal timeline, not a lifespan prediction.
-- Data stays on the device. Native and browser storage are separate. No cloud sync, import / export, or built-in backup. Stage edits require **Save**; appearance changes save automatically.
+- Data stays on the device. Native and browser storage are separate. No cloud sync, import / export, or built-in backup. Stage edits require **Save**; blur, opacity, and mode changes save automatically.
 - This is a desktop window, not a system widget or live wallpaper. Desktop mode can be covered by other windows. No launch at login, automatic updates, notifications, or reminders.
 - Window size, position, and desktop mode are not restored after restart. Multi-display, full-screen, and Stage Manager combinations are not comprehensively tested.
 - Dense grids cost more to render. Visible cells and light textures are cached, animation is capped around 30fps, and pauses when settings are open or the page is hidden. Full occlusion detection and long-term power benchmarks are still pending.
 
 [完整中文说明与使用限制](README.zh-CN.md#当前限制与注意事项)
 
-## Run locally
-
-You can download the complete source with **Code → Download ZIP** and unzip it, or clone the repository below. On an Apple Silicon Mac, install Xcode Command Line Tools (`xcode-select --install`). In the project folder, run `bash macos/build.sh` to build your own app. No server deployment is needed.
-
-Using Git:
+## Alternative: clone with Git
 
 ```bash
 git clone https://github.com/yueue-ctrl/Extreme-Calendar-2027.git
@@ -110,14 +103,12 @@ bash macos/build.sh
 open "build/Life Asterisk.app"
 ```
 
-No npm dependencies or web server are needed. The app is created at `build/Life Asterisk.app`. To create a ZIP:
+Build output is excluded from Git. To create a testing ZIP:
 
 ```bash
 ditto -c -k --sequesterRsrc --keepParent \
   "build/Life Asterisk.app" "build/Life-Asterisk-macOS.zip"
 ```
-
-Build output is excluded from Git; published installation ZIPs are attached to GitHub Releases.
 
 ## Development
 

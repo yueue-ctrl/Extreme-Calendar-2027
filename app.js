@@ -7,6 +7,8 @@ const formatTime=time=>{const p=Object.fromEntries(formatter.formatToParts(time)
 let now=Date.now(),timeline;
 let zoom=2,geometry=null,cellSize=48,scrollScale=1,transition=null,frame=0;
 let stageIconOrder=1;
+let starBlur=35;
+try{const savedBlur=localStorage.getItem('extreme-calendar.star-blur');if(savedBlur!==null&&Number.isFinite(+savedBlur))starBlur=Math.max(0,Math.min(100,+savedBlur))}catch{}
 let theme='light',lifeData=LifeStages.defaults(),stageBounds=[],starCache=new Map();
 try{theme=localStorage.getItem('extreme-calendar.theme')==='dark'?'dark':'light';const saved=localStorage.getItem('extreme-calendar.life.v1');if(saved)lifeData=LifeStages.validate(JSON.parse(saved))}catch{}
 function refreshStages(data){
@@ -18,15 +20,20 @@ function stageOrder(time){let order=0;for(let i=0;i<lifeData.stages.length;i++){
 // naturally builds density at their intersections; stage order never boosts alpha.
 const beamCache=new Map();
 function beamTexture(){
- const key=cellSize+':'+theme;if(beamCache.has(key))return beamCache.get(key);
- const radius=cellSize*23/64,blur=Math.max(.7,cellSize*.045),padding=Math.ceil(blur*3);
- const texture=document.createElement('canvas');texture.width=Math.ceil(radius*2+padding*2);texture.height=Math.ceil(blur*7+4);
+ const key=cellSize+':'+theme+':'+starBlur;if(beamCache.has(key))return beamCache.get(key);
+ const radius=cellSize*23/64,blur=starBlur===0?0:Math.max(.5,cellSize*.08*starBlur/100),padding=Math.ceil(blur*5+2);
+ const texture=document.createElement('canvas');texture.width=Math.ceil(radius*2+padding*2);texture.height=Math.ceil(blur*12+6);
  const c=texture.getContext('2d'),cy=texture.height/2,color=theme==='dark'?'255,255,255':'0,0,0';
- // Multiple low-opacity brushes are baked once, rather than blurring per cell.
- for(const [width,alpha]of [[blur*5,.035],[blur*3,.075],[blur*1.6,.14],[.85,.48]]){
+ // Bake diffuse light once. Equal per-line intensity accumulates naturally at
+ // crossings; the bright geometric core is never blurred away.
+ if(blur>0){
+ c.shadowColor=`rgba(${color},.6)`;c.shadowBlur=blur*2;
+ for(const [width,alpha]of [[blur*5,.09],[blur*2.8,.16],[blur*1.3,.28]]){
  c.strokeStyle=`rgba(${color},${alpha})`;c.lineWidth=width;c.lineCap='round';
  c.beginPath();c.moveTo(padding,cy);c.lineTo(padding+radius*2,cy);c.stroke();
  }
+ }
+ c.shadowBlur=0;c.shadowColor='transparent';c.strokeStyle=`rgba(${color},.92)`;c.lineWidth=1;c.lineCap='round';c.beginPath();c.moveTo(padding,cy);c.lineTo(padding+radius*2,cy);c.stroke();
  const result={texture,padding,radius,cy};beamCache.set(key,result);return result;
 }
 function star(x,y,order,index,seconds){
@@ -219,3 +226,5 @@ reducedMotion.addEventListener('change',draw);
 document.querySelector('#life-dialog').addEventListener('close',()=>{now=Date.now();draw()});
 
 setInterval(()=>{if(document.hidden||reducedMotion.matches)return;stageIconOrder=stageIconOrder%8+1;stageIcon()},650);
+
+window.addEventListener('star-blur-change',e=>{starBlur=Math.max(0,Math.min(100,+e.detail));beamCache.clear();draw()});

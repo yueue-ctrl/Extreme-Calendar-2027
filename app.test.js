@@ -86,3 +86,5 @@ test('visible life-cell geometry is cached across breathing frames',()=>{const {
 test('settings dialog pauses the animated renderer',()=>{const {run,arcs}=app();run(`document.querySelector('#life-dialog').open=true`);arcs.length=0;run('draw()');assert.equal(arcs.length,0)});
 
 test('theme is synchronized at document and body for startup-safe icons',()=>{const {run}=app();assert.equal(run(`theme='dark';applyTheme();if(document.documentElement.dataset.theme!=='dark'||document.body.dataset.theme!=='dark')throw Error('Theme mismatch');theme='light';applyTheme();document.documentElement.dataset.theme===document.body.dataset.theme`),true)});
+
+test('zero star blur uses a separate crisp texture without changing cell geometry',()=>{const {run}=app();assert.equal(run(`const g=geometry;starBlur=35;const soft=beamTexture();starBlur=0;const crisp=beamTexture();if(soft===crisp||crisp.texture.height>=soft.texture.height||geometry!==g)throw Error('Crisp mode invalid');true`),true)});
