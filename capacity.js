@@ -3,7 +3,7 @@
 'use strict';
 const UNITS=[{name:'Year'},{name:'Month'},{name:'Day'},{name:'Hour',seconds:3600},{name:'Minute',seconds:60},{name:'Second',seconds:1}];
 const GAP=4;
-const CELL_SIZES=[4,8,12,16];
+const CELL_SIZES=[4,8,12,16,24,32,48,64];
 function layout(width,height,dpr,count,cellSize=8){
  if(!CELL_SIZES.includes(cellSize))throw new RangeError("Unsupported Time Cell size");
  const pitch=cellSize+GAP;

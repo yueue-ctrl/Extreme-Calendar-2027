@@ -6,7 +6,7 @@ function app(){
  const clock={time:0},arcs=[],markers=[],elements={};
  const context=new Proxy({arc(...args){arcs.push(args)},fill(){if(this.fillStyle==='#333')markers.push(arcs.at(-1))}},{get:(o,k)=>o[k]??(()=>{})});
  function element(){return {style:{},tagName:'DIV',clientWidth:500,clientHeight:400,scrollTop:0,scrollLeft:0,listeners:{},addEventListener(type,handler){this.listeners[type]=handler},setAttribute(){},getBoundingClientRect:()=>({left:0,top:0}),getContext:()=>context}}
- const sandbox={clock,StarBreathing:require('./breathing.js'),LifeStages:require('./life.js'),LifeTimeline:require('./timeline.js'),localStorage:{getItem(){return null}},TimeCapacity:require('./capacity.js'),document:{addEventListener(){},body:{dataset:{}},querySelector:s=>elements[s]??=element()},window:{devicePixelRatio:2,addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),ResizeObserver:class{observe(){}},setInterval(){},performance:{now:()=>clock.time},requestAnimationFrame(){return 1}};
+ const sandbox={clock,StarBreathing:require('./breathing.js'),LifeStages:require('./life.js'),LifeTimeline:require('./timeline.js'),localStorage:{getItem(){return null}},TimeCapacity:require('./capacity.js'),document:{addEventListener(){},body:{dataset:{}},createElement:element,querySelector:s=>elements[s]??=element()},window:{devicePixelRatio:2,addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),ResizeObserver:class{observe(){}},setInterval(){},performance:{now:()=>clock.time},requestAnimationFrame(){return 1}};
  vm.createContext(sandbox);vm.runInContext(fs.readFileSync('app.js','utf8'),sandbox);
  return {run:source=>vm.runInContext(source,sandbox),clock,arcs,markers};
 }
@@ -75,4 +75,9 @@ test('stage boundaries assign correct asterisk orders and exclude time outside l
 test('theme changes repaint without altering temporal geometry or fill',()=>{
  const {run}=app();
  assert.equal(run(`const g=geometry,b=filled;theme='dark';applyTheme();if(document.body.dataset.theme!=='dark'||geometry!==g||filled!==b)throw Error('Theme changed grid');theme='light';applyTheme();geometry.cellSize===12&&document.body.dataset.theme==='light'`),true);
+});
+
+test('soft beam texture is reused across stages with equal per-line luminance',()=>{
+ const {run}=app();
+ assert.equal(run(`const texture=beamTexture();star(20,20,1,0,1);star(40,20,6,1,1);if(beamTexture()!==texture)throw Error('Per-stage brightness texture');theme='dark';const dark=beamTexture();if(dark===texture||beamTexture()!==dark)throw Error('Theme cache');true`),true);
 });

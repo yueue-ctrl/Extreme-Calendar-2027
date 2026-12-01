@@ -13,17 +13,36 @@ function refreshStages(data){
  if(data.end){const [y,m,d]=data.end.split('-').map(Number);stageBounds.push(midnight(y,m-1,d))}
 }
 function stageOrder(time){let order=0;for(let i=0;i<lifeData.stages.length;i++){if(time<stageBounds[i])break;order=i+1}if(lifeData.end&&time>=stageBounds.at(-1))return 0;return order}
-function star(x,y,order,index){
+// Each cached beam has the same luminance. Compositing beams independently
+// naturally builds density at their intersections; stage order never boosts alpha.
+const beamCache=new Map();
+function beamTexture(){
+ const key=cellSize+':'+theme;if(beamCache.has(key))return beamCache.get(key);
+ const radius=cellSize*23/64,blur=Math.max(.7,cellSize*.045),padding=Math.ceil(blur*3);
+ const texture=document.createElement('canvas');texture.width=Math.ceil(radius*2+padding*2);texture.height=Math.ceil(blur*7+4);
+ const c=texture.getContext('2d'),cy=texture.height/2,color=theme==='dark'?'255,255,255':'0,0,0';
+ // Multiple low-opacity brushes are baked once, rather than blurring per cell.
+ for(const [width,alpha]of [[blur*5,.035],[blur*3,.075],[blur*1.6,.14],[.85,.48]]){
+ c.strokeStyle=`rgba(${color},${alpha})`;c.lineWidth=width;c.lineCap='round';
+ c.beginPath();c.moveTo(padding,cy);c.lineTo(padding+radius*2,cy);c.stroke();
+ }
+ const result={texture,padding,radius,cy};beamCache.set(key,result);return result;
+}
+function star(x,y,order,index,seconds){
  const key=order+':'+cellSize;
- if(!starCache.has(key))starCache.set(key,LifeStages.lines(order).map(l=>[(l.x1-32)*cellSize/64,(l.y1-32)*cellSize/64,(l.x2-32)*cellSize/64,(l.y2-32)*cellSize/64]));
- ctx.strokeStyle=theme==='dark'?'#fff':'#000';ctx.lineWidth=1;ctx.lineCap='round';ctx.beginPath();
- const seconds=performance.now()/1000;
+ if(!starCache.has(key))starCache.set(key,LifeStages.lines(order).map(l=>{const dx=l.x2-32,dy=l.y2-32;return {cos:dx/23,sin:dy/23}}));
+ const {texture,padding,radius,cy}=beamTexture();
  let line=0;
- for(const [x1,y1,x2,y2]of starCache.get(key)){
+ for(const {cos,sin}of starCache.get(key)){
  const a=reducedMotion.matches?1:StarBreathing.factor(index,line,0,seconds);
  const b=reducedMotion.matches?1:StarBreathing.factor(index,line,1,seconds);
- ctx.moveTo(x+x1*a,y+y1*a);ctx.lineTo(x+x2*b,y+y2*b);line++;
- }ctx.stroke();
+ // Keep the center and angle fixed; asymmetric endpoint lengths shift only the
+ // midpoint of this individual beam, leaving its axis passing through the center.
+ const scale=(a+b)/2,shift=radius*(b-a)/2;
+ ctx.setTransform(cos*scale,sin*scale,-sin,cos,x+cos*shift,y+sin*shift);
+ ctx.drawImage(texture,-padding-radius,-cy);line++;
+ }
+ ctx.setTransform(1,0,0,1,0,0);
 }
 function applyTheme(){document.body.dataset.theme=theme;document.querySelector('#theme').value=theme;if(geometry)draw()}
 refreshStages(lifeData);
@@ -102,7 +121,7 @@ function visualBoundary(value){
 function paint(value){
  ctx.fillStyle=theme==='dark'?'#000':'#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
  const g=geometry;if(!g.columns)return;
- const firstRow=rowOffset(),visibleRows=g.rows;
+ const firstRow=rowOffset(),visibleRows=g.rows,seconds=performance.now()/1000;
  // One scalar boundary drives all particles; only viewport cells are rendered.
  // The empty lattice is fixed even when the time dataset is smaller than it.
  for(let row=0;row<visibleRows;row++)for(let col=0;col<g.columns;col++){
@@ -110,7 +129,7 @@ function paint(value){
  if(i>=count())break;
  const x=col*g.pitch+g.cellSize/2,y=row*g.pitch+g.cellSize/2;
  const order=i<Math.floor(value)&&i<count()?stageOrder(timeline.start(zoom,i)):0;
- if(order)star(x,y,order,i);else dot(x,y,theme==='dark'?'#222':'#ededed');
+ if(order)star(x,y,order,i,seconds);else dot(x,y,theme==='dark'?'#222':'#ededed');
  }
  const active=now>=timeline.birth;
  if(!active&&!transition)return;
