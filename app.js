@@ -1,11 +1,11 @@
 'use strict';
-const {UNITS,layout,midnight}=TimeCapacity;
-const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const {UNITS,layout,midnight,GAP}=TimeCapacity;
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:true});
 const view=document.querySelector('#view'),surface=document.querySelector('#surface'),slider=document.querySelector('#scale');
 const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const formatTime=time=>{const p=Object.fromEntries(formatter.formatToParts(time).map(p=>[p.type,p.value]));return `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}:${p.second}`};
 let now=Date.now(),timeline;
-let zoom=2,geometry=null,cellSize=12,scrollScale=1,transition=null,frame=0;
+let zoom=2,geometry=null,cellSize=48,scrollScale=1,transition=null,frame=0;
 let theme='light',lifeData=LifeStages.defaults(),stageBounds=[],starCache=new Map();
 try{theme=localStorage.getItem('extreme-calendar.theme')==='dark'?'dark':'light';const saved=localStorage.getItem('extreme-calendar.life.v1');if(saved)lifeData=LifeStages.validate(JSON.parse(saved))}catch{}
 function refreshStages(data){
@@ -46,7 +46,7 @@ function star(x,y,order,index,seconds){
 }
 function applyTheme(){document.body.dataset.theme=theme;document.querySelector('#theme').value=theme;if(geometry)draw()}
 refreshStages(lifeData);
-window.addEventListener('life-stages-change',e=>{refreshStages(e.detail);transition=null;filled=elapsed();view.scrollTop=0;measure();ensureNowVisible();draw()});
+window.addEventListener('life-stages-change',e=>{refreshStages(e.detail);stageRevision++;transition=null;filled=elapsed();view.scrollTop=0;measure();ensureNowVisible();draw()});
 const DURATION=380;
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const level=()=>zoom;
@@ -60,10 +60,10 @@ function boundary(time=performance.now()){
  const t=Math.max(0,Math.min(1,(time-transition.start)/DURATION));
  return transition.from+(transition.to-transition.from)*ease(t);
 }
-function rowOffset(){return geometry?Math.floor(view.scrollTop*scrollScale*geometry.dpr/geometry.pitch):0}
+function rowOffset(){return geometry?Math.floor(view.scrollTop*scrollScale*geometry.dpr/(geometry.rowPitch||geometry.pitch)):0}
 function updateExtent(total=count()){
  const g=geometry,rows=g.columns?Math.ceil(total/g.columns):0;
- const cssHeight=Math.max(g.physicalHeight,rows*g.pitch-4)/g.dpr;
+ const cssHeight=Math.max(g.physicalHeight,rows*(g.rowPitch||g.pitch)-((g.rowPitch||g.pitch)-g.cellSize))/g.dpr;
  const capped=Math.min(8000000,cssHeight);
  surface.style.width='100%';surface.style.height=capped+'px';
  scrollScale=cssHeight>view.clientHeight?(cssHeight-view.clientHeight)/Math.max(1,capped-view.clientHeight):1;
@@ -75,6 +75,11 @@ function measure(){
  canvas.style.transform=`translate(${insetX}px,${insetY}px)`;
  canvas.width=geometry.physicalWidth;canvas.height=geometry.physicalHeight;
  canvas.style.width=geometry.physicalWidth/dpr+'px';canvas.style.height=geometry.physicalHeight/dpr+'px';
+ geometry.insetX=0;
+ geometry.columnPitch=geometry.columns>1?(geometry.physicalWidth-cellSize)/(geometry.columns-1):geometry.pitch;
+ geometry.rowPitch=geometry.rows>1?(geometry.physicalHeight-cellSize)/(geometry.rows-1):geometry.pitch;
+ document.querySelector('header').style.width='100%';
+ document.querySelector('header').style.marginLeft='0';
  updateExtent();updateMetrics();
 }
 function updateMetrics(){
@@ -89,7 +94,7 @@ function ensureNowVisible(force=false){
  const row=Math.floor(elapsed()/g.columns),top=rowOffset(),rows=Math.max(1,g.rows);
  if(!force&&row>=top&&row<top+rows)return;
  const next=Math.max(0,row-Math.floor(rows/2));
- view.scrollTop=next*g.pitch/g.dpr/scrollScale;
+ view.scrollTop=next*(g.rowPitch||g.pitch)/g.dpr/scrollScale;
 }
 function setZoom(next){
  next=Math.max(0,Math.min(5,Math.round(next)));if(next===zoom)return;
@@ -99,11 +104,11 @@ function setZoom(next){
  updateMetrics();
  transition=reducedMotion.matches?null:{from,to:filled,start:performance.now()};
  updateExtent(Math.max(oldCount,count()));
- view.scrollTop=topRow*geometry.pitch/geometry.dpr/scrollScale;
+ view.scrollTop=topRow*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;
  ensureNowVisible();
  draw();
 }
-function dot(x,y,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,geometry.cellSize/2,0,Math.PI*2);ctx.fill()}
+function dot(x,y,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,geometry.cellSize*.36,0,Math.PI*2);ctx.fill()}
 function glowDot(x,y){
  dot(x,y,theme==='dark'?'#fff':'#333');
 }
@@ -119,18 +124,27 @@ function visualBoundary(value){
  const t=Math.max(0,Math.min(1,(performance.now()-transition.start)/DURATION));
  return from+(to-from)*ease(t);
 }
+let visibleCache={key:'',cells:[]},stageRevision=0;
+function visibleCells(){
+ const g=geometry,first=rowOffset(),total=count();
+ const key=[zoom,cellSize,g.physicalWidth,g.physicalHeight,first,total,stageRevision].join(':');
+ if(key===visibleCache.key)return visibleCache.cells;
+ const cells=[];
+ for(let row=0;row<g.rows;row++)for(let col=0;col<g.columns;col++){
+ const i=(first+row)*g.columns+col;if(i>=total)break;
+ cells.push({i,x:g.insetX+col*(g.columnPitch||g.pitch)+g.cellSize/2,y:row*(g.rowPitch||g.pitch)+g.cellSize/2,order:stageOrder(timeline.start(zoom,i))});
+ }
+ visibleCache={key,cells};return cells;
+}
 function paint(value){
- ctx.fillStyle=theme==='dark'?'#000':'#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.clearRect(0,0,canvas.width,canvas.height);
  const g=geometry;if(!g.columns)return;
  const firstRow=rowOffset(),visibleRows=g.rows,seconds=performance.now()/1000;
  // One scalar boundary drives all particles; only viewport cells are rendered.
  // The empty lattice is fixed even when the time dataset is smaller than it.
- for(let row=0;row<visibleRows;row++)for(let col=0;col<g.columns;col++){
- const i=(firstRow+row)*g.columns+col;
- if(i>=count())break;
- const x=col*g.pitch+g.cellSize/2,y=row*g.pitch+g.cellSize/2;
- const order=i<Math.floor(value)&&i<count()?stageOrder(timeline.start(zoom,i)):0;
- if(order)star(x,y,order,i,seconds);else if(i!==Math.floor(value)||now<timeline.birth)dot(x,y,theme==='dark'?'#222':'#ededed');
+ const cutoff=Math.floor(value);
+ for(const {i,x,y,order}of visibleCells()){
+ if(i<cutoff&&order)star(x,y,order,i,seconds);else if(i!==cutoff||now<timeline.birth)dot(x,y,theme==='dark'?'#222':'#ededed');
  }
  const active=now>=timeline.birth;
  if(!active&&!transition)return;
@@ -139,26 +153,26 @@ function paint(value){
  const whole=Math.floor(index),fraction=index-whole;
  const row=Math.floor(whole/g.columns),col=whole%g.columns;
  const nextCol=(col+1)%g.columns,nextRow=row+(nextCol===0?1:0);
- const x=(col+(nextCol-col)*fraction)*g.pitch+g.cellSize/2;
- const y=(row-firstRow+(nextRow-row)*fraction)*g.pitch+g.cellSize/2;
+ const x=g.insetX+(col+(nextCol-col)*fraction)*(g.columnPitch||g.pitch)+g.cellSize/2;
+ const y=(row-firstRow+(nextRow-row)*fraction)*(g.rowPitch||g.pitch)+g.cellSize/2;
  if(y>=0&&y<=g.physicalHeight&&x<=g.physicalWidth)glowDot(x,y);
 }
 let lastPaint=0;
 function scheduleFrame(){
- if(frame||document.hidden)return;
- frame=requestAnimationFrame(time=>{frame=0;if(time-lastPaint>=1000/30){lastPaint=time;draw()}else scheduleFrame()});
+ if(frame||document.hidden||document.querySelector('#life-dialog').open)return;
+ frame=requestAnimationFrame(time=>{frame=0;if(document.hidden||document.querySelector('#life-dialog').open)return;if(time-lastPaint>=1000/30){lastPaint=time;draw()}else scheduleFrame()});
 }
 function draw(){
- if(!geometry)return;
+ if(!geometry||document.hidden||document.querySelector('#life-dialog').open)return;
  if(transition&&performance.now()-transition.start>=DURATION){
  const top=rowOffset();transition=null;updateExtent();
- view.scrollTop=top*geometry.pitch/geometry.dpr/scrollScale;
+ view.scrollTop=top*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;
  ensureNowVisible();
  }
- document.querySelector('#clock').textContent=formatTime(now);
  document.querySelector('#context').textContent='';
  const active=now>=timeline.birth;
- document.querySelector('#position').textContent=`${active?(elapsed()+1).toLocaleString('en-US'):'0'} / ${count().toLocaleString('en-US')} ${UNITS[zoom].name}${count()===1?'':'s'}`;
+ const label=`${active?(elapsed()+1).toLocaleString('en-US'):'0'} / ${count().toLocaleString('en-US')} ${UNITS[zoom].name}${count()===1?'':'s'}`;
+ const position=document.querySelector('#position');if(position.textContent!==label)position.textContent=label;
  const value=visualBoundary(boundary());paint(value);
  if(transition||!reducedMotion.matches)scheduleFrame();
 }
@@ -176,18 +190,19 @@ view.tabIndex=0;
 // A focused range input can consume wheel gestures in some browsers. Let those
 // gestures browse the grid without changing its value.
 slider.addEventListener('wheel',e=>{e.preventDefault();view.scrollTop+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1)},{passive:false});
-function resized(){const row=rowOffset();measure();view.scrollTop=row*geometry.pitch/geometry.dpr/scrollScale;draw()}
+function resized(){const row=rowOffset();measure();view.scrollTop=row*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;draw()}
 new ResizeObserver(resized).observe(view);
 function watchDensity(){matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change',()=>{resized();watchDensity()},{once:true})}
 document.querySelector('#theme').onchange=e=>{theme=e.target.value;applyTheme();try{localStorage.setItem('extreme-calendar.theme',theme)}catch{}};
 document.querySelector('#theme').onclick=()=>{const control=document.querySelector('#theme');control.value=theme==='dark'?'light':'dark';control.onchange({target:control})};
 watchDensity();measure();applyTheme();draw();
 setInterval(()=>{
+ if(document.hidden||document.querySelector('#life-dialog').open)return;
  now=Date.now();const target=elapsed();
  if(!transition){
  const row=geometry.columns?Math.floor(filled/geometry.columns):0,top=rowOffset();
  const visible=row>=top&&row<top+geometry.rows;
- if(target!==filled){filled=target;updateExtent();view.scrollTop=top*geometry.pitch/geometry.dpr/scrollScale;if(visible)ensureNowVisible()}
+ if(target!==filled){filled=target;updateExtent();view.scrollTop=top*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;if(visible)ensureNowVisible()}
  }
  else transition.to=target;
  draw();
@@ -195,3 +210,5 @@ setInterval(()=>{
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 reducedMotion.addEventListener('change',draw);
+
+document.querySelector('#life-dialog').addEventListener('close',()=>{now=Date.now();draw()});

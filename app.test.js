@@ -35,7 +35,7 @@ test('seconds are the finest scale and now scrolls without changing scale',()=>{
 });
 test('window size affects capacity but never cell size or gap',()=>{
  const {run}=app();
- assert.equal(run(`const before=geometry.availableCells,pitch=geometry.pitch;view.clientWidth=250;view.clientHeight=200;resized();if(geometry.availableCells>=before||geometry.cellSize!==12||geometry.pitch!==pitch)throw Error('Resize altered cell size');true`),true);
+ assert.equal(run(`const before=geometry.availableCells,pitch=geometry.pitch;view.clientWidth=250;view.clientHeight=200;resized();if(geometry.availableCells>=before||geometry.cellSize!==48||geometry.pitch!==pitch)throw Error('Resize altered cell size');true`),true);
 });
 
 test('large offscreen changes still sweep visible cells over the full duration',()=>{
@@ -74,10 +74,13 @@ test('stage boundaries assign correct asterisk orders and exclude time outside l
 });
 test('theme changes repaint without altering temporal geometry or fill',()=>{
  const {run}=app();
- assert.equal(run(`const g=geometry,b=filled;theme='dark';applyTheme();if(document.body.dataset.theme!=='dark'||geometry!==g||filled!==b)throw Error('Theme changed grid');theme='light';applyTheme();geometry.cellSize===12&&document.body.dataset.theme==='light'`),true);
+ assert.equal(run(`const g=geometry,b=filled;theme='dark';applyTheme();if(document.body.dataset.theme!=='dark'||geometry!==g||filled!==b)throw Error('Theme changed grid');theme='light';applyTheme();geometry.cellSize===48&&document.body.dataset.theme==='light'`),true);
 });
 
 test('soft beam texture is reused across stages with equal per-line luminance',()=>{
  const {run}=app();
  assert.equal(run(`const texture=beamTexture();star(20,20,1,0,1);star(40,20,6,1,1);if(beamTexture()!==texture)throw Error('Per-stage brightness texture');theme='dark';const dark=beamTexture();if(dark===texture||beamTexture()!==dark)throw Error('Theme cache');true`),true);
 });
+
+test('visible life-cell geometry is cached across breathing frames',()=>{const {run}=app();assert.equal(run(`const a=visibleCells();paint(boundary());paint(boundary());if(visibleCells()!==a)throw Error('Rebuilt cache');view.scrollTop+=100;visibleCells()!==a`),true)});
+test('settings dialog pauses the animated renderer',()=>{const {run,arcs}=app();run(`document.querySelector('#life-dialog').open=true`);arcs.length=0;run('draw()');assert.equal(arcs.length,0)});

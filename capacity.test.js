@@ -29,7 +29,7 @@ test('gaps and blank space are not time; scrolled pixels keep their index',()=>{
  assert.equal(indexAt(0,0,0,g,100),0);
  assert.equal(indexAt(4,0,0,g,100),-1);
  assert.equal(indexAt(0,4,0,g,100),-1);
- assert.equal(indexAt(0,0,6,g,100),7);
+ assert.equal(indexAt(0,0,g.pitch/g.dpr,g,100),g.columns);
  assert.equal(indexAt(0,0,120,g,100),-1);
  assert.equal(indexAt(40,0,0,g,100),-1);
 });
@@ -45,7 +45,7 @@ test('cell size changes capacity but never the standard time unit',()=>{
  const capacities=CELL_SIZES.map(size=>layout(500,400,2,365,size).availableCells);
  assert.ok(capacities.every((n,i)=>i===0||n<capacities[i-1]));
  assert.throws(()=>layout(500,400,2,365,7),RangeError);
- for(const size of CELL_SIZES){const g=layout(500,400,2,365,size);assert.equal(g.pitch-size,4);assert.equal(g.availablePixels,g.availableCells*size*size)}
+ for(const size of CELL_SIZES){const g=layout(500,400,2,365,size);assert.equal(g.pitch-size,GAP);assert.equal(g.availablePixels,g.availableCells*size*size)}
 });
 
 test('calendar units respect real month lengths, leap years and New York DST',()=>{
