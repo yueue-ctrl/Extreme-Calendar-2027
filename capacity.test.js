@@ -1,36 +1,37 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {UNITS,layout,indexAt,yearRange}=require('./capacity.js');
+const {UNITS,CELL_SIZES,GAP,layout,indexAt,yearRange}=require('./capacity.js');
 test('only exact standard units are allowed',()=>{
  assert.deepEqual(UNITS.map(u=>u.seconds),[86400,3600,60,1]);
 });
 test('physical dimensions and spacing determine capacity, independent of dataset size',()=>{
- for(const dpr of [1,1.25,1.5,1.8,2,3]){
+ for(const size of CELL_SIZES)for(const dpr of [1,1.25,1.5,1.8,2,3]){
   for(const [w,h] of [[350,600],[1000,650],[101.3,99.7],[0,0],[1,1]]){
-   const g=layout(w,h,dpr,31536000);
+   const g=layout(w,h,dpr,31536000,size);
    assert.equal(g.physicalWidth,Math.floor(w*dpr));
    assert.equal(g.physicalHeight,Math.floor(h*dpr));
-   assert.equal(g.availablePixels,Math.ceil(g.physicalWidth/2)*Math.ceil(g.physicalHeight/2));
-   assert.equal(g.availablePixels,layout(w,h,dpr,365).availablePixels);
-   if(g.columns)assert.ok((g.columns-1)*2+1<=g.physicalWidth);
-   if(g.rows)assert.ok((g.rows-1)*2+1<=g.physicalHeight);
+   assert.equal(g.availablePixels,Math.floor((g.physicalWidth+GAP)/g.pitch)*Math.floor((g.physicalHeight+GAP)/g.pitch)*size*size);
+   assert.equal(g.availablePixels,layout(w,h,dpr,365,size).availablePixels);
+   if(g.columns)assert.ok((g.columns-1)*g.pitch+size<=g.physicalWidth);
+   if(g.rows)assert.ok((g.rows-1)*g.pitch+size<=g.physicalHeight);
   }
  }
 });
 test('resize changes capacity, never the pixel area per time unit',()=>{
  const small=layout(100,100,2,31536000),large=layout(200,200,2,31536000);
- assert.equal(large.availablePixels,small.availablePixels*4);
+ assert.ok(large.availableCells>small.availableCells);
+ assert.equal(large.cellSize,small.cellSize);
  assert.ok(small.contentHeight>small.physicalHeight);
  assert.equal(layout(1000,650,2,365).contentHeight,1300);
 });
 test('gaps and blank space are not time; scrolled pixels keep their index',()=>{
- const g=layout(10,6,2,100);
+ const g=layout(40,30,2,100,8);
  assert.equal(indexAt(0,0,0,g,100),0);
- assert.equal(indexAt(.5,0,0,g,100),-1);
- assert.equal(indexAt(0,.5,0,g,100),-1);
- assert.equal(indexAt(0,0,1,g,100),10);
- assert.equal(indexAt(0,0,20,g,100),-1);
- assert.equal(indexAt(10,0,0,g,100),-1);
+ assert.equal(indexAt(4,0,0,g,100),-1);
+ assert.equal(indexAt(0,4,0,g,100),-1);
+ assert.equal(indexAt(0,0,6,g,100),7);
+ assert.equal(indexAt(0,0,120,g,100),-1);
+ assert.equal(indexAt(40,0,0,g,100),-1);
 });
 test('year dataset has consistent elapsed seconds including a leap year',()=>{
  for(const [year,days] of [[2026,365],[2027,365],[2028,366]]){
@@ -38,4 +39,11 @@ test('year dataset has consistent elapsed seconds including a leap year',()=>{
   assert.equal((r.end-r.start)/1000,days*86400);
   for(const u of UNITS)assert.equal((r.end-r.start)/(u.seconds*1000),days*86400/u.seconds);
  }
+});
+
+test('cell size changes capacity but never the standard time unit',()=>{
+ const capacities=CELL_SIZES.map(size=>layout(500,400,2,365,size).availableCells);
+ assert.ok(capacities.every((n,i)=>i===0||n<capacities[i-1]));
+ assert.throws(()=>layout(500,400,2,365,7),RangeError);
+ for(const size of CELL_SIZES){const g=layout(500,400,2,365,size);assert.equal(g.pitch-size,4);assert.equal(g.availablePixels,g.availableCells*size*size)}
 });
