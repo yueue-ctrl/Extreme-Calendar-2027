@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {create}=require('./timeline.js'),{midnight}=require('./capacity.js');
+test('all units begin at birth and cover the full life without yearly resets',()=>{const t=create('2002-10-18',midnight),now=midnight(2026,10,30);assert.equal(t.index(0,now),24);assert.equal(t.index(2,now),8809);for(let l=0;l<6;l++){assert.equal(t.start(l,0),t.birth);const i=t.index(l,now);assert.ok(t.start(l,i)<=now&&t.start(l,i+1)>now)}});
+test('birthday-based months and years clamp leap days correctly',()=>{const t=create('2000-02-29',midnight);assert.equal(t.start(0,1),midnight(2001,1,28));assert.equal(t.start(1,12),midnight(2001,1,28));assert.equal(t.index(0,midnight(2001,1,28)),1)});
+test('each life stage is represented in the full daily timeline',()=>{const t=create('2002-10-18',midnight);for(const date of ['2002-10-18','2009-09-01','2015-09-01','2018-09-01','2021-09-01','2025-09-01']){const [y,m,d]=date.split('-').map(Number),epoch=midnight(y,m-1,d);assert.equal(t.start(2,t.index(2,epoch)),epoch)}});

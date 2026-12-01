@@ -1,0 +1,7 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {defaults,validate,lines,duration,timestamp}=require('./life.js');
+test('demo stages are chronological with shared boundaries',()=>{const d=validate(defaults());assert.equal(d.dob,'2002-10-18');assert.equal(d.stages.length,6);assert.equal(d.stages.at(-1).start,'2025-09-01');assert.equal(d.end,'2027-06-30')});
+test('asterisks add evenly spaced centered full lines',()=>{for(let n=1;n<=12;n++){const l=lines(n);assert.equal(l.length,n);for(const s of l){assert.ok(Math.abs(s.x1+s.x2-64)<1e-10);assert.ok(Math.abs(s.y1+s.y2-64)<1e-10);assert.ok(Math.abs(Math.hypot(s.x2-s.x1,s.y2-s.y1)-46)<1e-10)}}});
+test('invalid boundaries, empty names and impossible dates cannot be saved',()=>{for(const mutate of [d=>d.stages[1].start=d.dob,d=>d.stages[0].name='',d=>d.dob='2002-02-30',d=>d.end='2020-01-01']){const d=defaults();mutate(d);assert.throws(()=>validate(d))}assert.ok(Number.isNaN(timestamp('2025-02-29')))});
+test('durations use exclusive shared dates and handle leap days and future stages',()=>{assert.equal(duration('2024-02-28','2024-03-01','2026-11-30'),2);assert.equal(duration('2025-09-01',null,'2026-11-30'),455);assert.equal(duration('2028-01-01',null,'2026-11-30'),0)});
+test('future stages and saved round trips preserve shared boundaries',()=>{const d=defaults();d.stages.push({name:'Future',start:'2028-09-01'});d.end=null;assert.deepEqual(validate(JSON.parse(JSON.stringify(d))),d);d.stages.splice(2,1);validate(d);assert.equal(d.stages[2].name,'High School')});

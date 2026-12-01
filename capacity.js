@@ -4,10 +4,8 @@
 const UNITS=[{name:'Year'},{name:'Month'},{name:'Day'},{name:'Hour',seconds:3600},{name:'Minute',seconds:60},{name:'Second',seconds:1}];
 const GAP=4;
 const CELL_SIZES=[4,8,12,16];
-function layout(width,height,dpr,count,cellSize=8,magnification=1){
+function layout(width,height,dpr,count,cellSize=8){
  if(!CELL_SIZES.includes(cellSize))throw new RangeError("Unsupported Time Cell size");
- if(![1,4,8,16,32].includes(magnification))throw new RangeError("Unsupported magnification");
- const baseSize=cellSize;cellSize*=magnification;
  const pitch=cellSize+GAP;
  const ratio=Number.isFinite(dpr)&&dpr>0?dpr:1;
  const physicalWidth=Math.max(0,Math.floor(width*ratio));
@@ -15,7 +13,7 @@ function layout(width,height,dpr,count,cellSize=8,magnification=1){
  const columns=Math.floor((physicalWidth+GAP)/pitch);
  const rows=Math.floor((physicalHeight+GAP)/pitch);
  const contentRows=columns?Math.ceil(count/columns):0;
- return {dpr:ratio,physicalWidth,physicalHeight,columns,rows,baseSize,magnification,cellSize,pitch,availableCells:columns*rows,availablePixels:columns*rows*cellSize*cellSize,
+ return {dpr:ratio,physicalWidth,physicalHeight,columns,rows,cellSize,pitch,availableCells:columns*rows,availablePixels:columns*rows*cellSize*cellSize,
  contentHeight:Math.max(physicalHeight,contentRows?contentRows*pitch-GAP:0)};
 }
 const zoneFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});

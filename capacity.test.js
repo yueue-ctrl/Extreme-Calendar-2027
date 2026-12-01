@@ -64,8 +64,3 @@ test('zoom anchor timestamp round trips through all six units',()=>{
  }
  }
 });
-test('cell inspection magnifies geometry while keeping the same base cell',()=>{
- for(const size of CELL_SIZES)for(const factor of [4,8,16,32]){
- const g=layout(500,400,2,1,size,factor);assert.equal(g.baseSize,size);assert.equal(g.cellSize,size*factor);assert.equal(g.magnification,factor);
- }
-});

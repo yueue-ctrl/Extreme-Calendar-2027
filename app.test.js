@@ -3,25 +3,76 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 function app(){
- const context=new Proxy({},{get:()=>()=>{}}),elements={};
- function element(){return {style:{},tagName:'DIV',clientWidth:500,clientHeight:400,scrollTop:0,scrollLeft:0,addEventListener(){},setAttribute(){},getBoundingClientRect:()=>({left:0,top:0}),getContext:()=>context}}
- const sandbox={TimeCapacity:require('./capacity.js'),document:{querySelector:s=>elements[s]??=element(),createElement:element},window:{devicePixelRatio:2,addEventListener(){}},matchMedia:()=>({matches:true,addEventListener(){}}),ResizeObserver:class{observe(){}},setInterval(){},performance:{now:()=>0},requestAnimationFrame(){return 1}};
+ const clock={time:0},arcs=[],markers=[],elements={};
+ const context=new Proxy({arc(...args){arcs.push(args)},fill(){if(this.fillStyle==='#333')markers.push(arcs.at(-1))}},{get:(o,k)=>o[k]??(()=>{})});
+ function element(){return {style:{},tagName:'DIV',clientWidth:500,clientHeight:400,scrollTop:0,scrollLeft:0,listeners:{},addEventListener(type,handler){this.listeners[type]=handler},setAttribute(){},getBoundingClientRect:()=>({left:0,top:0}),getContext:()=>context}}
+ const sandbox={clock,StarBreathing:require('./breathing.js'),LifeStages:require('./life.js'),LifeTimeline:require('./timeline.js'),localStorage:{getItem(){return null}},TimeCapacity:require('./capacity.js'),document:{addEventListener(){},body:{dataset:{}},querySelector:s=>elements[s]??=element()},window:{devicePixelRatio:2,addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),ResizeObserver:class{observe(){}},setInterval(){},performance:{now:()=>clock.time},requestAnimationFrame(){return 1}};
  vm.createContext(sandbox);vm.runInContext(fs.readFileSync('app.js','utf8'),sandbox);
- return source=>vm.runInContext(source,sandbox);
+ return {run:source=>vm.runInContext(source,sandbox),clock,arcs,markers};
 }
-test('all six scales preserve the exact timestamp under the default center',()=>{
- const run=app();
- assert.equal(run(`now=Date.UTC(2026,10,28,17,23,45);year=2026;following=true;focusTime=now;for(let z=0;z<6;z++){setZoom(z,{time:now,following:true});if(hit(center())!==cellIndex(year,z,now))throw Error('Anchor drift at '+z);if(geometry.baseSize!==8)throw Error('Base size changed')}true`),true);
+test('unit switches keep exact grid geometry, origin and canvas dimensions',()=>{
+ const {run}=app();
+ assert.equal(run(`const original=geometry,dimensions=[canvas.width,canvas.height],transform=canvas.style.transform;for(let z=0;z<6;z++){setZoom(z);if(geometry!==original||canvas.width!==dimensions[0]||canvas.height!==dimensions[1]||canvas.style.transform!==transform||surface.style.width!=='100%')throw Error('Grid moved')}true`),true);
 });
-test('pointer mode holds a historical timestamp through successive zooms',()=>{
- const run=app();
- assert.equal(run(`anchorMode='pointer';following=false;const historical=Date.UTC(2026,3,10,16,12,34);const point={x:123,y:167};setZoom(2,{time:historical,point,following:false});for(let z=3;z<=5;z++){pointer=point;setZoom(z);if(focusTime!==historical||hit(point)!==cellIndex(year,z,historical))throw Error('Pointer drift')}true`),true);
+test('finer units advance one scalar fill boundary over 380ms',()=>{
+ const {run,clock}=app();
+ run('setZoom(1);clock.time=380;draw();setZoom(2)');
+ const from=run('transition.from'),to=run('transition.to');assert.ok(to>from);
+ let previous=from;
+ for(const t of [380,475,570,665,760]){clock.time=t;const b=run('boundary()');assert.ok(b>=previous&&b<=to);previous=b}
+ assert.equal(previous,to);run('draw()');assert.equal(run('transition'),null);
 });
-test('single cell inspection magnifies structure without subdividing seconds',()=>{
- const run=app();
- assert.equal(run(`for(let z=6;z<=9;z++){setZoom(z,{time:now,following:true});if(count()!==1||level()!==5||geometry.baseSize!==8||end(0)-start(0)!==1000)throw Error('Inspection time mapping changed')}true`),true);
+test('coarser units recede and interrupted animation starts at current boundary',()=>{
+ const {run,clock}=app();run('setZoom(5)');clock.time=190;
+ const mid=run('visualBoundary(boundary())');run('setZoom(0)');assert.equal(run('transition.from'),mid);
+ const to=run('transition.to');assert.ok(mid>to);
+ let previous=mid;for(const t of [190,285,380,475,570]){clock.time=t;const value=run('boundary()');assert.ok(value<=previous&&value>=to);previous=value}
+ assert.equal(previous,to);
 });
-test('resize preserves time anchor and updates capacity',()=>{
- const run=app();
- assert.equal(run(`setZoom(4,{time:now,following:true});const before=geometry.availableCells;view.clientWidth=250;view.clientHeight=200;resized();if(geometry.availableCells>=before||hit(center())!==cellIndex(year,4,now))throw Error('Resize drift');true`),true);
+test('seconds are the finest scale and now scrolls without changing scale',()=>{
+ const {run}=app();
+ assert.equal(run(`setZoom(99);if(zoom!==5)throw Error('Second limit');setZoom(3);document.querySelector('#now').onclick();if(zoom!==3||view.scrollTop<=0)throw Error('Now navigation');true`),true);
+});
+test('window size affects capacity but never cell size or gap',()=>{
+ const {run}=app();
+ assert.equal(run(`const before=geometry.availableCells,pitch=geometry.pitch;view.clientWidth=250;view.clientHeight=200;resized();if(geometry.availableCells>=before||geometry.cellSize!==12||geometry.pitch!==pitch)throw Error('Resize altered cell size');true`),true);
+});
+
+test('large offscreen changes still sweep visible cells over the full duration',()=>{
+ const {run,clock}=app();run('setZoom(5)');clock.time=190;
+ const visual=run('visualBoundary(boundary())');
+ const first=run('rowOffset()*geometry.columns'),last=run('(rowOffset()+geometry.rows)*geometry.columns-1');
+ assert.ok(visual>first&&visual<last);assert.notEqual(visual,run('boundary()'));
+});
+
+test('grid wheel uses native scrolling and only slider input switches units',()=>{
+ const {run}=app();
+ assert.equal(run(`const original=zoom;if(view.listeners.wheel||view.listeners.keydown)throw Error('Grid consumes browsing gestures');view.scrollTop=100;view.listeners.scroll();if(zoom!==original||+slider.value!==original)throw Error('Scroll changed unit');slider.value='4';slider.oninput();if(zoom!==4)throw Error('Slider failed');const before=zoom;slider.listeners.wheel({deltaY:100,deltaMode:0,preventDefault(){}});if(zoom!==before)throw Error('Wheel changed range');true`),true);
+});
+
+test('current marker stays visible throughout every scale transition',()=>{
+ const {run,clock,markers}=app();
+ for(const z of [5,0,4,1,3,2,5]){
+  run(`setZoom(${z})`);
+  for(const offset of [0,95,190,285,380]){
+   const start=run('transition?transition.start:clock.time');clock.time=start+offset;
+   markers.length=0;run('draw()');assert.ok(markers.length,'Current marker must be painted');
+   const [x,y,r]=markers.at(-1),width=run('geometry.physicalWidth'),height=run('geometry.physicalHeight');
+   assert.ok(x>=r&&x+r<=width&&y>=r&&y+r<=height,'Whole marker must be inside viewport');
+  }
+ }
+});
+
+test('stage boundaries assign correct asterisk orders and exclude time outside life',()=>{
+ const {run}=app();
+ assert.equal(run(`stageOrder(midnight(2002,9,17))`),0);
+ assert.equal(run(`stageOrder(midnight(2002,9,18))`),1);
+ assert.equal(run(`stageOrder(midnight(2009,8,1)-1)`),1);
+ assert.equal(run(`stageOrder(midnight(2009,8,1))`),2);
+ assert.equal(run(`stageOrder(midnight(2026,10,30))`),6);
+ assert.equal(run(`const d=LifeStages.defaults();d.end='2026-01-01';refreshStages(d);stageOrder(midnight(2026,0,1))`),0);
+});
+test('theme changes repaint without altering temporal geometry or fill',()=>{
+ const {run}=app();
+ assert.equal(run(`const g=geometry,b=filled;theme='dark';applyTheme();if(document.body.dataset.theme!=='dark'||geometry!==g||filled!==b)throw Error('Theme changed grid');theme='light';applyTheme();geometry.cellSize===12&&document.body.dataset.theme==='light'`),true);
 });
