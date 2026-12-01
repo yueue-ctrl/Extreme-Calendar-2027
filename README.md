@@ -6,7 +6,6 @@ Life Asterisk is a Mac desktop companion that turns the time you’ve lived into
 
 Move between years, months, days, hours, minutes, and seconds. Look back at a chapter, find where you are now, or leave it quietly on your desktop. Native frosted glass, gently breathing stars, and everything saved on your Mac. No account or internet connection needed.
 
-[**Download for Mac · Apple Silicon**](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/download/v0.1.0/Life-Asterisk-macOS-AppleSilicon.zip) | [Install](#install) | [Run locally](#run-locally) | [Features](#features) | [Compatibility & limits](#compatibility--limits) | [中文完整使用指南](README.zh-CN.md)
 
 ![Life Asterisk in Dark Mode](docs/screenshots/timeline-dark.png)
 
@@ -22,29 +21,19 @@ After downloading `Life-Asterisk-macOS-AppleSilicon.zip`:
 2. Open the app. Look for the asterisk in the menu bar; there is no Dock icon.
 3. Choose **Show Life Asterisk** to bring the window forward.
 
-For updates, choose **Quit Life Asterisk**, replace the entire `.app`, and reopen it. Do not launch the executable inside the app bundle. This early build is ad-hoc signed and **not notarized by Apple**. Downloading is normally allowed, but macOS may block the first launch. If the warning is only about an unidentified developer / missing notarization and you trust this download, try opening once, then go to **System Settings → Privacy & Security → Open Anyway**. You may need administrator authentication. A malware warning or managed-device policy is different; do not disable system security. [Apple’s official guidance](https://support.apple.com/en-us/102445).
+### If macOS blocks the first launch
 
-You can also build the app yourself below.
+This early build is locally signed and **not notarized by Apple**. A warning such as “Apple could not verify Life Asterisk is free of malware” can prevent it from opening.
 
-## Run locally
+If you trust this download and the message is about missing verification:
 
-On an Apple Silicon Mac, install Xcode Command Line Tools (`xcode-select --install`), then:
+1. Click **Done**, not **Move to Trash**.
+2. Open **System Settings → Privacy & Security**.
+3. Find the Life Asterisk notice and click **Open Anyway**. Follow the confirmation prompts; administrator authentication may be required.
 
-```bash
-git clone https://github.com/yueue-ctrl/Extreme-Calendar-2027.git
-cd Extreme-Calendar-2027
-bash macos/build.sh
-open "build/Life Asterisk.app"
-```
+A malware detection warning or managed-device restriction is different. Do not disable system security. [Apple’s official guidance](https://support.apple.com/en-us/102445).
 
-No npm dependencies or web server are needed. The app is created at `build/Life Asterisk.app`. To create a ZIP:
-
-```bash
-ditto -c -k --sequesterRsrc --keepParent \
-  "build/Life Asterisk.app" "build/Life-Asterisk-macOS.zip"
-```
-
-Build output is excluded from Git; published installation ZIPs are attached to GitHub Releases.
+For updates, choose **Quit Life Asterisk**, replace the entire `.app`, and reopen it.
 
 ## Features
 
@@ -107,6 +96,28 @@ Feature screenshots above use the local web preview. The native app uses macOS g
 - Dense grids cost more to render. Visible cells and light textures are cached, animation is capped around 30fps, and pauses when settings are open or the page is hidden. Full occlusion detection and long-term power benchmarks are still pending.
 
 [完整中文说明与使用限制](README.zh-CN.md#当前限制与注意事项)
+
+## Run locally
+
+You can download the complete source with **Code → Download ZIP** and unzip it, or clone the repository below. On an Apple Silicon Mac, install Xcode Command Line Tools (`xcode-select --install`). In the project folder, run `bash macos/build.sh` to build your own app. No server deployment is needed.
+
+Using Git:
+
+```bash
+git clone https://github.com/yueue-ctrl/Extreme-Calendar-2027.git
+cd Extreme-Calendar-2027
+bash macos/build.sh
+open "build/Life Asterisk.app"
+```
+
+No npm dependencies or web server are needed. The app is created at `build/Life Asterisk.app`. To create a ZIP:
+
+```bash
+ditto -c -k --sequesterRsrc --keepParent \
+  "build/Life Asterisk.app" "build/Life-Asterisk-macOS.zip"
+```
+
+Build output is excluded from Git; published installation ZIPs are attached to GitHub Releases.
 
 ## Development
 

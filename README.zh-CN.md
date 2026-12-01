@@ -2,7 +2,6 @@
 
 [English](README.md)
 
-[**下载 Mac 版 · Apple Silicon**](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/download/v0.1.0/Life-Asterisk-macOS-AppleSilicon.zip) | [安装教学](#安装与更新) | [功能说明](#功能说明) | [使用限制](#当前限制与注意事项)
 
 Life Asterisk 是一个把人生时间变成星号的 Mac 桌面挂件。从出生到此刻，你走过的每一天都会留下一颗星号。不同的人生阶段拥有不同的形状，随着时间推移，在桌面上慢慢长成属于你的图案。
 
@@ -32,27 +31,15 @@ Life Asterisk 是一个把人生时间变成星号的 Mac 桌面挂件。从出�
 
 本项目在工作目录生成的应用位于 `build/Life Asterisk.app`，压缩包位于 `build/Life-Asterisk-macOS.zip`。这两个产物不提交到 Git；发布的安装包单独附在 GitHub Releases 中。
 
-这是临时签名的早期版本，**尚未经过 Apple Developer ID 签名和公证**。通常可以正常下载，可能在首次打开时被拦截。
+### 首次打开被系统拦截怎么办？
 
-如果提示只是「无法验证开发者／未经公证」，且你确认下载来源可信：先尝试打开一次，再前往 **系统设置 → 隐私与安全性 → 仍要打开（Open Anyway）**，按提示确认，可能需要管理员验证。若提示恶意软件，或公司设备策略不允许，不要关闭安全保护来绕过。[Apple 官方说明](https://support.apple.com/en-us/102445)。也可以按下文在自己的 Mac 上从源码构建。
+当前版本尚未经过 Apple 签名和公证。如果看到「Apple 无法验证 Life Asterisk 是否包含恶意软件」的提示，确认安装包来自本仓库后：
 
-### 从源码构建
+1. 点击 **完成（Done）**，不要点 **移到废纸篓（Move to Trash）**。
+2. 打开 **系统设置 → 隐私与安全性**。
+3. 找到 Life Asterisk 被阻止的提示，点击 **仍要打开（Open Anyway）**，按提示确认，可能需要管理员验证。
 
-需要 Apple Silicon Mac、Xcode Command Line Tools（包含 Swift），测试另需 Node.js。首次使用可运行 `xcode-select --install` 安装 Apple 开发工具。
-
-```bash
-git clone https://github.com/yueue-ctrl/Extreme-Calendar-2027.git
-cd Extreme-Calendar-2027
-bash macos/build.sh
-open "build/Life Asterisk.app"
-```
-
-不需要 npm 依赖、账号或运行网页服务器。构建脚本自动完成资源复制和本地签名。打包分享文件：
-
-```bash
-ditto -c -k --sequesterRsrc --keepParent \
-  "build/Life Asterisk.app" "build/Life-Asterisk-macOS.zip"
-```
+以上针对未经验证的提示；如果是明确检测到恶意软件，或公司设备策略不允许，不要关闭系统安全保护来绕过。[Apple 官方说明](https://support.apple.com/en-us/102445)。
 
 ### 哪些设备能用？
 
@@ -143,6 +130,28 @@ ditto -c -k --sequesterRsrc --keepParent \
 - 小 Cell / 高密度屏幕会增加绘制负担。已有约 30fps 限制、光线纹理与可见格子缓存；打开设置或隐藏页面时暂停动画，但没有完整的遮挡检测，也未完成长期功耗基准测试。
 - 没有触控板缩放切换单位或秒以下的时间尺度。调单位只用 Unit 滑条。
 - 应用本身没有远程 API、账号和遥测；离线即可使用。照片示例不是读取你的桌面壁纸，原生背景由 macOS 材质提供。
+
+## 从源码构建
+
+不想使用安装包，也可以在自己的 Mac 上编译。**不一定要用 Git**：在仓库点击 **Code → Download ZIP**，下载完整源码并解压即可。
+
+需要 Apple Silicon Mac、Xcode Command Line Tools（包含 Swift），测试另需 Node.js。先运行 `xcode-select --install` 安装 Apple 开发工具，再进入解压后的项目文件夹，运行 `bash macos/build.sh`。不需要服务器部署。
+
+如果使用 Git 克隆，则执行：
+
+```bash
+git clone https://github.com/yueue-ctrl/Extreme-Calendar-2027.git
+cd Extreme-Calendar-2027
+bash macos/build.sh
+open "build/Life Asterisk.app"
+```
+
+不需要 npm 依赖、账号或运行网页服务器。构建脚本自动完成资源复制和本地签名。打包分享文件：
+
+```bash
+ditto -c -k --sequesterRsrc --keepParent \
+  "build/Life Asterisk.app" "build/Life-Asterisk-macOS.zip"
+```
 
 ## 开发与检查
 
