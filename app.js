@@ -80,8 +80,6 @@ function measure(){
 function updateMetrics(){
  const unit=UNITS[zoom].name,amount=geometry.availableCells;
  document.querySelector('#resolution').textContent=`Resolution: 1 Cell (${cellSize} × ${cellSize} px) = 1 ${unit}`;
- document.querySelector('#available').textContent=`Available Pixels: ${geometry.availablePixels.toLocaleString('en-US')}`;
- document.querySelector('#capacity').textContent=`Time Capacity: ${amount.toLocaleString('en-US')} ${unit}${amount===1?'':'s'}`;
  document.querySelector('#unit').textContent=`1 Cell = 1 ${unit}`;
  slider.value=zoom;
 }
@@ -107,11 +105,7 @@ function setZoom(next){
 }
 function dot(x,y,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,geometry.cellSize/2,0,Math.PI*2);ctx.fill()}
 function glowDot(x,y){
- const radius=geometry.cellSize*.68,color=theme==='dark'?'255,255,255':'0,0,0';
- const glow=ctx.createRadialGradient(x,y,0,x,y,radius);
- glow.addColorStop(0,`rgba(${color},.92)`);glow.addColorStop(.18,`rgba(${color},.72)`);
- glow.addColorStop(.45,`rgba(${color},.27)`);glow.addColorStop(.75,`rgba(${color},.07)`);glow.addColorStop(1,`rgba(${color},0)`);
- ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
+ dot(x,y,theme==='dark'?'#fff':'#333');
 }
 function visualBoundary(value){
  if(!transition||!geometry.columns)return value;
@@ -136,7 +130,7 @@ function paint(value){
  if(i>=count())break;
  const x=col*g.pitch+g.cellSize/2,y=row*g.pitch+g.cellSize/2;
  const order=i<Math.floor(value)&&i<count()?stageOrder(timeline.start(zoom,i)):0;
- if(order)star(x,y,order,i,seconds);else dot(x,y,theme==='dark'?'#222':'#ededed');
+ if(order)star(x,y,order,i,seconds);else if(i!==Math.floor(value)||now<timeline.birth)dot(x,y,theme==='dark'?'#222':'#ededed');
  }
  const active=now>=timeline.birth;
  if(!active&&!transition)return;
@@ -164,7 +158,7 @@ function draw(){
  document.querySelector('#clock').textContent=formatTime(now);
  document.querySelector('#context').textContent='';
  const active=now>=timeline.birth;
- document.querySelector('#position').textContent=`Now: ${active?(elapsed()+1).toLocaleString('en-US')+' / '+count().toLocaleString('en-US'):'—'}`;
+ document.querySelector('#position').textContent=`${active?(elapsed()+1).toLocaleString('en-US'):'0'} / ${count().toLocaleString('en-US')} ${UNITS[zoom].name}${count()===1?'':'s'}`;
  const value=visualBoundary(boundary());paint(value);
  if(transition||!reducedMotion.matches)scheduleFrame();
 }
@@ -186,6 +180,7 @@ function resized(){const row=rowOffset();measure();view.scrollTop=row*geometry.p
 new ResizeObserver(resized).observe(view);
 function watchDensity(){matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change',()=>{resized();watchDensity()},{once:true})}
 document.querySelector('#theme').onchange=e=>{theme=e.target.value;applyTheme();try{localStorage.setItem('extreme-calendar.theme',theme)}catch{}};
+document.querySelector('#theme').onclick=()=>{const control=document.querySelector('#theme');control.value=theme==='dark'?'light':'dark';control.onchange({target:control})};
 watchDensity();measure();applyTheme();draw();
 setInterval(()=>{
  now=Date.now();const target=elapsed();
