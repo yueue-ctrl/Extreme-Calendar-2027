@@ -38,7 +38,7 @@ To update, choose **Quit Life Asterisk**, get the latest source, and rebuild. Lo
 
 A filled cell takes the shape of its life stage. A solid dot marks the present, and muted dots continue toward your planned future dates. Each asterisk stays still, with a soft glow that builds naturally where lines overlap.
 
-![Light Mode and timeline controls](docs/screenshots/timeline-light.png)
+![Dark Mode and timeline controls](docs/screenshots/timeline-controls.png)
 
 The count reads **current cell / total cells + unit**. The sun / moon switches appearance. The solid-dot button returns to now, and the animated asterisk opens your stages.
 
@@ -54,9 +54,13 @@ The calendar lets you jump directly to a month and year. A stage’s asterisk ga
 
 Open **Life stages** with the asterisk icon at the top right, then scroll below **Add stage / Save** to find **Asterisk glow**, above **Background opacity**. It adjusts the asterisks’ glow from 0% (crisp lines, no halo) to 100% (a softer, stronger halo). The bright core and glow are stronger at nonzero settings, while the geometry stays fixed. Drag the slider to preview the glow immediately on the grid behind the editor. The setting saves automatically.
 
+| Glow off · 0% | Glow on · 100% |
+| --- | --- |
+| ![Crisp asterisks without glow](docs/screenshots/asterisk-glow-off.png) | ![Asterisks with full glow](docs/screenshots/asterisk-glow-on.png) |
+
 **Background opacity** ranges from 0% to 100%, including both endpoints, and adjusts the material without fading the stars or text. Changes save automatically. The title and close button stay visible while the list scrolls.
 
-![Background opacity and sticky title](docs/screenshots/appearance-scroll.png)
+![Dark Mode: glow, background opacity, and sticky title](docs/screenshots/appearance-scroll.png)
 
 ### At home on your desktop
 

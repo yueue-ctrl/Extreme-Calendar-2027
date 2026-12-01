@@ -79,7 +79,7 @@ Life Asterisk 是一个把人生时间变成星号的 Mac 桌面挂件。从出�
 | **实心圆图标** | 跳到此刻，保留当前单位 |
 | **动画星号图标** | 打开 Life stages |
 
-![浅色时间轴与顶部控件](docs/screenshots/timeline-light.png)
+![深色时间轴与顶部控件](docs/screenshots/timeline-controls.png)
 
 格子位置不随尺度切换做缩放变形，时间填充边界以约 380ms 过渡。空间不足时向下滚动，空间有余时留白；为对齐窗口边缘，基础间距之外的余量均分到行、列间隙。星号保持静止，不再进行呼吸伸缩；系统开启“减少动态效果”时不播放尺度切换动画。
 
@@ -107,9 +107,13 @@ Life Asterisk 是一个把人生时间变成星号的 Mac 桌面挂件。从出�
 
 ### 星号发光强度、透明度与滚动标题
 
-![透明度与固定标题](docs/screenshots/appearance-scroll.png)
+![深色模式下的发光、透明度与固定标题](docs/screenshots/appearance-scroll.png)
 
 点击右上角星号打开 **Life stages**，向下滚动到 **Add stage / Save** 下方，即可找到 **Asterisk glow**。它位于 Background opacity 前，用于调节星号的发光强度，范围为 0–100%。0% 不加模糊或光晕，保留清晰线条；非零时叠加更亮的光晕与线芯，星号结构保持静止；拖动滑条时，编辑窗口背后的网格同步预览，调整后自动保存。
+
+| 发光关闭 · 0% | 发光开启 · 100% |
+| --- | --- |
+| ![无发光星号](docs/screenshots/asterisk-glow-off.png) | ![完整发光星号](docs/screenshots/asterisk-glow-on.png) |
 
 **Background opacity** 位于 Add stage / Save 下方，范围为 0–100%，两端都可以拖到，默认 65%。只改变背景材质，星号与文字保持清晰；调整后自动保存。标题和关闭叉号保持在浮层顶部，重叠区域渐变模糊。
 
