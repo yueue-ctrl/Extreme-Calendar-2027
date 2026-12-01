@@ -54,9 +54,13 @@ The calendar lets you jump directly to a month and year. A stage’s asterisk ga
 
 Open **Life stages** with the asterisk icon at the top right, then scroll below **Add stage / Save** to find **Asterisk glow**, above **Background opacity**. It adjusts the asterisks’ glow from 0% (crisp lines, no halo) to 100% (a softer, stronger halo). The bright core and glow are stronger at nonzero settings, while the geometry stays fixed. Drag the slider to preview the glow immediately on the grid behind the editor. The setting saves automatically.
 
-| Glow off · 0% | Glow on · 100% |
-| --- | --- |
-| ![Crisp asterisks without glow](docs/screenshots/asterisk-glow-off.png) | ![Asterisks with full glow](docs/screenshots/asterisk-glow-on.png) |
+**Glow off · 0%**
+
+![Crisp asterisks without glow](docs/screenshots/asterisk-glow-off.png)
+
+**Glow on · 100%**
+
+![Asterisks with full glow](docs/screenshots/asterisk-glow-on.png)
 
 **Background opacity** ranges from 0% to 100%, including both endpoints, and adjusts the material without fading the stars or text. Changes save automatically. The title and close button stay visible while the list scrolls.
 
@@ -68,7 +72,7 @@ Drag the top empty area to move the window, or hold **Option ⌥** and drag anyw
 
 Click the menu-bar asterisk for these controls:
 
-![Menu-bar controls](docs/screenshots/menu-bar.png)
+![Menu-bar controls](docs/screenshots/menu-window.png)
 
 | Menu item | What it does |
 | --- | --- |
@@ -76,7 +80,7 @@ Click the menu-bar asterisk for these controls:
 | **Keep on Desktop** | Places it behind other app windows; click again to turn this off |
 | **Quit Life Asterisk** | Exits the app and removes its menu-bar icon |
 
-Feature screenshots above use the local web preview. The native app uses macOS glass; the browser uses a simulated wallpaper. [See the native window and complete instructions →](README.zh-CN.md#安装与更新推荐本地构建)
+Screenshots show the native Mac app in Dark Mode. Each complete window is placed on a neutral background so its rounded corners stay visible; the menu is shown as an inset. [See the native window and complete instructions →](README.zh-CN.md#安装与更新推荐本地构建)
 
 ## Compatibility & limits
 
