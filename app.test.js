@@ -6,7 +6,7 @@ function app(){
  const clock={time:0},arcs=[],markers=[],elements={};
  const context=new Proxy({createRadialGradient(){return {isMarker:true,addColorStop(){}}},arc(...args){arcs.push(args)},fill(){if((this.fillStyle==='#333'||this.fillStyle?.isMarker))markers.push(arcs.at(-1))}},{get:(o,k)=>o[k]??(()=>{})});
  function element(){return {style:{},tagName:'DIV',clientWidth:500,clientHeight:400,scrollTop:0,scrollLeft:0,listeners:{},addEventListener(type,handler){this.listeners[type]=handler},setAttribute(){},getBoundingClientRect:()=>({left:0,top:0}),getContext:()=>context}}
- const sandbox={clock,StarBreathing:require('./breathing.js'),LifeStages:require('./life.js'),LifeTimeline:require('./timeline.js'),localStorage:{getItem(){return null}},TimeCapacity:require('./capacity.js'),document:{addEventListener(){},body:{dataset:{}},createElement:element,querySelector:s=>elements[s]??=element()},window:{devicePixelRatio:2,addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),ResizeObserver:class{observe(){}},setInterval(){},performance:{now:()=>clock.time},requestAnimationFrame(){return 1}};
+ const sandbox={clock,StarBreathing:require('./breathing.js'),LifeStages:require('./life.js'),LifeTimeline:require('./timeline.js'),localStorage:{getItem(){return null}},TimeCapacity:require('./capacity.js'),document:{documentElement:{dataset:{}},addEventListener(){},body:{dataset:{}},createElement:element,querySelector:s=>elements[s]??=element()},window:{devicePixelRatio:2,addEventListener(){}},matchMedia:()=>({matches:false,addEventListener(){}}),ResizeObserver:class{observe(){}},setInterval(){},performance:{now:()=>clock.time},requestAnimationFrame(){return 1}};
  vm.createContext(sandbox);vm.runInContext(fs.readFileSync('app.js','utf8'),sandbox);
  return {run:source=>vm.runInContext(source,sandbox),clock,arcs,markers};
 }
@@ -84,3 +84,5 @@ test('soft beam texture is reused across stages with equal per-line luminance',(
 
 test('visible life-cell geometry is cached across breathing frames',()=>{const {run}=app();assert.equal(run(`const a=visibleCells();paint(boundary());paint(boundary());if(visibleCells()!==a)throw Error('Rebuilt cache');view.scrollTop+=100;visibleCells()!==a`),true)});
 test('settings dialog pauses the animated renderer',()=>{const {run,arcs}=app();run(`document.querySelector('#life-dialog').open=true`);arcs.length=0;run('draw()');assert.equal(arcs.length,0)});
+
+test('theme is synchronized at document and body for startup-safe icons',()=>{const {run}=app();assert.equal(run(`theme='dark';applyTheme();if(document.documentElement.dataset.theme!=='dark'||document.body.dataset.theme!=='dark')throw Error('Theme mismatch');theme='light';applyTheme();document.documentElement.dataset.theme===document.body.dataset.theme`),true)});

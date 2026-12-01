@@ -6,6 +6,7 @@ const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',yea
 const formatTime=time=>{const p=Object.fromEntries(formatter.formatToParts(time).map(p=>[p.type,p.value]));return `${p.year}.${p.month}.${p.day} ${p.hour}:${p.minute}:${p.second}`};
 let now=Date.now(),timeline;
 let zoom=2,geometry=null,cellSize=48,scrollScale=1,transition=null,frame=0;
+let stageIconOrder=1;
 let theme='light',lifeData=LifeStages.defaults(),stageBounds=[],starCache=new Map();
 try{theme=localStorage.getItem('extreme-calendar.theme')==='dark'?'dark':'light';const saved=localStorage.getItem('extreme-calendar.life.v1');if(saved)lifeData=LifeStages.validate(JSON.parse(saved))}catch{}
 function refreshStages(data){
@@ -44,7 +45,11 @@ function star(x,y,order,index,seconds){
  }
  ctx.setTransform(1,0,0,1,0,0);
 }
-function applyTheme(){document.body.dataset.theme=theme;document.querySelector('#theme').value=theme;if(geometry)draw()}
+function stageIcon(){
+ const icon=document.querySelector('#life-open .stage-live');
+ if(icon)icon.innerHTML=LifeStages.lines(stageIconOrder).map(l=>`<line x1="${l.x1}" y1="${l.y1}" x2="${l.x2}" y2="${l.y2}"/>`).join('');
+}
+function applyTheme(){try{window.webkit?.messageHandlers?.preferences?.postMessage({key:'extreme-calendar.theme',value:theme})}catch{}document.documentElement.dataset.theme=theme;document.body.dataset.theme=theme;document.querySelector('#theme').value=theme;stageIcon();if(geometry)draw()}
 refreshStages(lifeData);
 window.addEventListener('life-stages-change',e=>{refreshStages(e.detail);stageRevision++;transition=null;filled=elapsed();view.scrollTop=0;measure();ensureNowVisible();draw()});
 const DURATION=380;
@@ -212,3 +217,5 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
 reducedMotion.addEventListener('change',draw);
 
 document.querySelector('#life-dialog').addEventListener('close',()=>{now=Date.now();draw()});
+
+setInterval(()=>{if(document.hidden||reducedMotion.matches)return;stageIconOrder=stageIconOrder%8+1;stageIcon()},650);
