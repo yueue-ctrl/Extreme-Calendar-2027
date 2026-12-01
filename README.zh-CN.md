@@ -2,6 +2,8 @@
 
 [English](README.md)
 
+[**下载 Mac 版 · Apple Silicon**](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/download/v0.1.0/Life-Asterisk-macOS-AppleSilicon.zip) | [安装教学](#安装与更新) | [功能说明](#功能说明) | [使用限制](#当前限制与注意事项)
+
 Life Asterisk 是一个把人生时间变成星号的 Mac 桌面挂件。从出生到此刻，你走过的每一天都会留下一颗星号。不同的人生阶段拥有不同的形状，随着时间推移，在桌面上慢慢长成属于你的图案。
 
 你可以拉近到正在过去的一秒，也可以退远看看这些年。它安静地待在桌面上，不需要账号，也不需要联网。
@@ -10,9 +12,11 @@ Life Asterisk 是一个把人生时间变成星号的 Mac 桌面挂件。从出�
 
 ## 安装与更新
 
-**当前只提供本地构建的 Apple Silicon Mac 应用，没有发布 App Store 或 GitHub Release 安装包。** GitHub 的 **Code → Download ZIP** 下载的是源码，不是可双击运行的应用。
+**[下载 Life Asterisk v0.1.0 · Apple Silicon Mac](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/download/v0.1.0/Life-Asterisk-macOS-AppleSilicon.zip)**
 
-已经拿到 `Life-Asterisk-macOS.zip` 时：
+适用于 M 系列芯片、macOS 13 或更新系统。[版本说明与下载附件](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/tag/v0.1.0)。目前没有 Intel、Windows 或手机版安装包。GitHub 的 **Code → Download ZIP** 下载的是源码，请使用上面的安装包链接。
+
+下载 `Life-Asterisk-macOS-AppleSilicon.zip` 后：
 
 1. 双击 ZIP 解压，找到 **Life Asterisk.app**。
 2. 把整个 `.app` 拖进 Finder 的「应用程序」，双击打开。不要进入 `.app/Contents` 单独运行里面的可执行文件。
@@ -26,9 +30,11 @@ Life Asterisk 是一个把人生时间变成星号的 Mac 桌面挂件。从出�
 
 </details>
 
-本项目在工作目录生成的应用位于 `build/Life Asterisk.app`，压缩包位于 `build/Life-Asterisk-macOS.zip`。这两个产物不提交到 Git。
+本项目在工作目录生成的应用位于 `build/Life Asterisk.app`，压缩包位于 `build/Life-Asterisk-macOS.zip`。这两个产物不提交到 Git；发布的安装包单独附在 GitHub Releases 中。
 
-这是本地临时签名版本，**没有 Apple Developer ID 签名或公证**。其他 Mac 可能被 Gatekeeper 拦截，不能保证直接双击安装；不要关闭系统安全保护。可在自己的 Mac 上按下文从源码构建。
+这是临时签名的早期版本，**尚未经过 Apple Developer ID 签名和公证**。通常可以正常下载，可能在首次打开时被拦截。
+
+如果提示只是「无法验证开发者／未经公证」，且你确认下载来源可信：先尝试打开一次，再前往 **系统设置 → 隐私与安全性 → 仍要打开（Open Anyway）**，按提示确认，可能需要管理员验证。若提示恶意软件，或公司设备策略不允许，不要关闭安全保护来绕过。[Apple 官方说明](https://support.apple.com/en-us/102445)。也可以按下文在自己的 Mac 上从源码构建。
 
 ### 从源码构建
 

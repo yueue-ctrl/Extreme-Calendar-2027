@@ -6,21 +6,25 @@ Life Asterisk is a Mac desktop companion that turns the time you’ve lived into
 
 Move between years, months, days, hours, minutes, and seconds. Look back at a chapter, find where you are now, or leave it quietly on your desktop. Native frosted glass, gently breathing stars, and everything saved on your Mac. No account or internet connection needed.
 
-[Install](#install) | [Run locally](#run-locally) | [Features](#features) | [Compatibility & limits](#compatibility--limits) | [中文完整使用指南](README.zh-CN.md)
+[**Download for Mac · Apple Silicon**](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/download/v0.1.0/Life-Asterisk-macOS-AppleSilicon.zip) | [Install](#install) | [Run locally](#run-locally) | [Features](#features) | [Compatibility & limits](#compatibility--limits) | [中文完整使用指南](README.zh-CN.md)
 
 ![Life Asterisk in Dark Mode](docs/screenshots/timeline-dark.png)
 
 ## Install
 
-The current build is a **local Apple Silicon Mac app**, targeting macOS 13 or later. There is no App Store listing or downloadable GitHub Release yet. GitHub’s **Code → Download ZIP** gives you source code, not an installer.
+**[Download Life Asterisk v0.1.0 for Mac · Apple Silicon](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/download/v0.1.0/Life-Asterisk-macOS-AppleSilicon.zip)**
 
-If you already have `Life-Asterisk-macOS.zip`:
+Requires an M-series Mac running macOS 13 or later. [Release notes and assets](https://github.com/yueue-ctrl/Extreme-Calendar-2027/releases/tag/v0.1.0). No Intel or Windows package is available. GitHub’s **Code → Download ZIP** gives you source code, not the app.
+
+After downloading `Life-Asterisk-macOS-AppleSilicon.zip`:
 
 1. Unzip it and move **Life Asterisk.app** into **Applications**.
 2. Open the app. Look for the asterisk in the menu bar; there is no Dock icon.
 3. Choose **Show Life Asterisk** to bring the window forward.
 
-For updates, choose **Quit Life Asterisk**, replace the entire `.app`, and reopen it. Do not launch the executable inside the app bundle. This is an ad-hoc signed, unnotarized build; another Mac may block it. You can build it yourself using the steps below.
+For updates, choose **Quit Life Asterisk**, replace the entire `.app`, and reopen it. Do not launch the executable inside the app bundle. This early build is ad-hoc signed and **not notarized by Apple**. Downloading is normally allowed, but macOS may block the first launch. If the warning is only about an unidentified developer / missing notarization and you trust this download, try opening once, then go to **System Settings → Privacy & Security → Open Anyway**. You may need administrator authentication. A malware warning or managed-device policy is different; do not disable system security. [Apple’s official guidance](https://support.apple.com/en-us/102445).
+
+You can also build the app yourself below.
 
 ## Run locally
 
@@ -40,7 +44,7 @@ ditto -c -k --sequesterRsrc --keepParent \
   "build/Life Asterisk.app" "build/Life-Asterisk-macOS.zip"
 ```
 
-Build output stays local and is excluded from Git.
+Build output is excluded from Git; published installation ZIPs are attached to GitHub Releases.
 
 ## Features
 
