@@ -96,3 +96,58 @@ body.native-app:before{display:none}html:has(body.native-app){background:transpa
 @media(max-width:760px){.scale-control{flex-grow:0;flex-basis:calc(100% - 20px);max-width:calc(100% - 20px)}}
 
 .scale-control{grid-template-columns:52px minmax(70px,1fr) 96px;max-width:404px;min-width:264px}.scale-control #unit{width:96px;min-width:96px}
+
+/* Keep controls together: one control row plus one status row on compact windows. */
+#controls{display:grid;grid-template-columns:minmax(218px,1fr) 130px 28px;gap:10px;align-items:center;width:100%}
+#cell-control{width:130px;min-width:130px;max-width:130px}
+#cell-control .cell-label{flex:0 0 42px;padding:0;justify-content:center}
+#cell-control #cell-size,body[data-theme="dark"] #cell-control #cell-size{width:88px;min-width:0;padding:0 20px 0 8px;font-size:12px}
+#cell-control:after{right:10px}
+.scale-control{width:100%;min-width:218px;max-width:404px;flex:none}
+#metrics{display:none}
+header{grid-template-columns:minmax(0,1fr) auto}
+@media(max-width:959px){
+ header{grid-template-columns:minmax(0,1fr);gap:10px}
+ #controls{grid-row:1;grid-column:1;max-width:none;flex-wrap:nowrap}
+ .scale-control{max-width:none;flex:none}
+ .header-actions{grid-row:2;grid-column:1;justify-self:end;align-self:center;max-width:100%}
+}
+#controls{grid-template-columns:minmax(218px,404px) 140px 28px;max-width:592px}
+#cell-control{width:140px;min-width:140px;max-width:140px}
+#cell-control .cell-label{flex-basis:36px}
+#cell-control #cell-size,body[data-theme="dark"] #cell-control #cell-size{width:104px;padding-left:9px;padding-right:22px}
+@media(max-width:959px){#controls{grid-template-columns:minmax(218px,1fr) 140px 28px;max-width:none}}
+
+/* Overlay navigation lives in the outer margin and never changes grid width. */
+#time-scrollbar{position:fixed;right:5px;width:12px;z-index:3;opacity:0;pointer-events:none;transition:opacity .3s;color:var(--ink);touch-action:none}
+#time-scrollbar[data-visible="true"]{opacity:1;pointer-events:auto}
+#time-scrollbar:before{content:'';position:absolute;left:5px;top:0;bottom:0;width:1px;background:currentColor;opacity:.12}
+.time-scroll-thumb{position:absolute;left:5px;width:2px;border-radius:2px;background:currentColor;opacity:.5;min-height:18px}
+.time-scroll-now{position:absolute;left:2px;width:8px;height:1px;background:currentColor;opacity:.85;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#time-scrollbar{transition:none}}
+
+#time-scrollbar{right:3px;width:16px;pointer-events:auto}
+#time-scrollbar:hover{opacity:1}
+#time-scrollbar:before{left:7px;width:2px}
+.time-scroll-thumb{left:5px;width:6px;border-radius:4px;opacity:.48}
+.time-scroll-now{left:2px;width:12px;height:2px;border-radius:1px}
+#life-dialog{scrollbar-width:thin;scrollbar-color:transparent transparent}
+#life-dialog::-webkit-scrollbar{width:6px}
+#life-dialog::-webkit-scrollbar-track{background:transparent;margin:70px 0 20px}
+#life-dialog::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
+#life-dialog[data-scrolling="true"],#life-dialog:hover{scrollbar-color:#8888 transparent}
+#life-dialog[data-scrolling="true"]::-webkit-scrollbar-thumb,#life-dialog:hover::-webkit-scrollbar-thumb{background:#8888}
+
+/* Give the endpoint dots equal breathing room beside Unit and 1 Cell. */
+.scale-control .scale-track{padding-left:20px;padding-right:20px}
+.scale-control .scale-ticks{left:22px;right:22px}
+
+/* Match visible text-to-dot spacing on both sides, not just track padding. */
+.scale-control #unit{padding-left:14px;padding-right:4px}
+.scale-control .scale-ticks span,.scale-control .scale-ticks span:before{width:4px;height:4px}
+.scale-control .scale-ticks span:before{opacity:.65}
+.scale-control .scale-label{justify-content:flex-end;padding:0 14px 0 0}
+
+/* Equal gaps from the Unit segment edge and the 1 Cell text edge. */
+.scale-control #unit{padding-left:0;padding-right:4px}
+.scale-control .scale-label{justify-content:center;padding:0}

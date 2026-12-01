@@ -2,6 +2,8 @@
 (()=>{
 const {defaults,validate,lines,duration,timestamp}=LifeStages,key='extreme-calendar.life.v1';
 const dialog=document.querySelector('#life-dialog'),list=document.querySelector('#stages'),status=document.querySelector('#life-status');
+let scrollTimer=0;
+dialog.addEventListener('scroll',()=>{dialog.dataset.scrolling='true';clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{dialog.dataset.scrolling='false'},900)},{passive:true});
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let data=defaults();
 try{const saved=localStorage.getItem(key);if(saved)data=validate(JSON.parse(saved))}catch{status.textContent='Could not read saved data. Demo loaded.'}

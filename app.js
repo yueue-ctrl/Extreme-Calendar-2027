@@ -66,21 +66,62 @@ function boundary(time=performance.now()){
  const t=Math.max(0,Math.min(1,(time-transition.start)/DURATION));
  return transition.from+(transition.to-transition.from)*ease(t);
 }
-let scrollAnchor=null;
+let scrollAnchor=null,scrollMaxRow=0;
+function maxScrollTop(){
+ const height=Number.isFinite(view.scrollHeight)?view.scrollHeight:parseFloat(surface.style.height)||view.clientHeight;
+ return Math.max(0,height-view.clientHeight);
+}
 function rowOffset(){
  if(!geometry)return 0;
  if(scrollAnchor&&Math.abs(view.scrollTop-scrollAnchor.actual)<.01)return scrollAnchor.row;
  scrollAnchor=null;
- return Math.floor(view.scrollTop*scrollScale*geometry.dpr/(geometry.rowPitch||geometry.pitch));
+ const max=maxScrollTop();
+ return max?Math.min(scrollMaxRow,Math.floor(view.scrollTop/max*scrollMaxRow+1e-6)):0;
 }
 function scrollToRow(row){
- row=Math.max(0,row);
- view.scrollTop=row*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;
+ row=Math.max(0,Math.min(scrollMaxRow,Math.floor(row)));
+ view.scrollTop=scrollMaxRow?row/scrollMaxRow*maxScrollTop():0;
  // Preserve logical precision after the browser rounds a huge compressed offset.
  scrollAnchor={row,actual:view.scrollTop};
 }
+const scrollRail=document.querySelector('#time-scrollbar'),scrollThumb=document.querySelector('.time-scroll-thumb'),scrollNow=document.querySelector('.time-scroll-now');
+let railTimer=0,railDragging=false;
+function updateScrollRail(){
+ if(!geometry||!geometry.columns)return;
+ const height=view.clientHeight,totalRows=Math.max(1,Math.ceil(count()/geometry.columns));
+ const viewportRows=Math.max(1,geometry.rows),travelRows=scrollMaxRow;
+ const thumbHeight=Math.min(height,Math.max(18,height*viewportRows/totalRows));
+ scrollRail.style.top=view.getBoundingClientRect().top+'px';scrollRail.style.height=height+'px';
+ scrollThumb.style.height=thumbHeight+'px';
+ const progress=scrollAnchor&&Math.abs(view.scrollTop-scrollAnchor.actual)<.01?(travelRows?scrollAnchor.row/travelRows:0):(maxScrollTop()?view.scrollTop/maxScrollTop():0);
+ scrollThumb.style.top=(Math.max(0,Math.min(1,progress))*(height-thumbHeight))+'px';
+ const nowRow=Math.floor(elapsed()/geometry.columns);
+ scrollNow.style.top=Math.max(0,Math.min(height-1,(nowRow+.5)/totalRows*height))+'px';
+ scrollRail.style.display=travelRows?'block':'none';
+}
+function showScrollRail(){
+ scrollRail.dataset.visible='true';clearTimeout(railTimer);
+ railTimer=setTimeout(()=>{if(!railDragging)scrollRail.dataset.visible='false'},900);
+}
+scrollRail.addEventListener('pointerdown',e=>{
+ if(e.button!==0)return;e.preventDefault();railDragging=true;scrollRail.setPointerCapture(e.pointerId);showScrollRail();
+ const thumbHeight=parseFloat(scrollThumb.style.height)||18;
+ const travelPixels=Math.max(1,view.clientHeight-thumbHeight);
+ const railTop=scrollRail.getBoundingClientRect().top;
+ const thumbTop=parseFloat(scrollThumb.style.top)||0;
+ const y=e.clientY-railTop;
+ const grab=y>=thumbTop&&y<=thumbTop+thumbHeight?y-thumbTop:thumbHeight/2;
+ function move(clientY){
+  const ratio=Math.max(0,Math.min(1,(clientY-railTop-grab)/travelPixels));
+  scrollToRow(Math.round(ratio*scrollMaxRow));draw();
+ }
+ move(e.clientY);scrollRail.onpointermove=e=>move(e.clientY);
+});
+function finishRailDrag(){railDragging=false;scrollRail.onpointermove=null;showScrollRail()}
+scrollRail.addEventListener('pointerup',finishRailDrag);scrollRail.addEventListener('pointercancel',finishRailDrag);
 function updateExtent(total=count()){
  const g=geometry,rows=g.columns?Math.ceil(total/g.columns):0;
+ scrollMaxRow=Math.max(0,rows-g.rows);
  const cssHeight=Math.max(g.physicalHeight,rows*(g.rowPitch||g.pitch)-((g.rowPitch||g.pitch)-g.cellSize))/g.dpr;
  const capped=Math.min(8000000,cssHeight);
  surface.style.width='100%';surface.style.height=capped+'px';
@@ -191,7 +232,7 @@ function draw(preview=false){
  const active=now>=timeline.birth;
  const label=`${active?(elapsed()+1).toLocaleString('en-US'):'0'} / ${count().toLocaleString('en-US')} ${UNITS[zoom].name}${count()===1?'':'s'}`;
  const position=document.querySelector('#position');if(position.textContent!==label)position.textContent=label;
- const value=visualBoundary(boundary());paint(value);
+ const value=visualBoundary(boundary());paint(value);updateScrollRail();
  if(transition)scheduleFrame();
 }
 slider.oninput=()=>setZoom(+slider.value);
@@ -202,7 +243,7 @@ document.querySelector('#now').onclick=()=>{
  ensureNowVisible(true);
  draw();
 };
-view.addEventListener('scroll',draw,{passive:true});
+view.addEventListener('scroll',()=>{draw();showScrollRail()},{passive:true});
 // Wheel and touch gestures keep native scrolling; unit changes belong to the slider.
 view.tabIndex=0;
 // A focused range input can consume wheel gestures in some browsers. Let those
