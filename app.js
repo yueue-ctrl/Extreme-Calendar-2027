@@ -36,19 +36,13 @@ function beamTexture(){
  c.shadowBlur=0;c.shadowColor='transparent';c.strokeStyle=`rgba(${color},.92)`;c.lineWidth=1;c.lineCap='round';c.beginPath();c.moveTo(padding,cy);c.lineTo(padding+radius*2,cy);c.stroke();
  const result={texture,padding,radius,cy};beamCache.set(key,result);return result;
 }
-function star(x,y,order,index,seconds){
+function star(x,y,order){
  const key=order+':'+cellSize;
  if(!starCache.has(key))starCache.set(key,LifeStages.lines(order).map(l=>{const dx=l.x2-32,dy=l.y2-32;return {cos:dx/23,sin:dy/23}}));
  const {texture,padding,radius,cy}=beamTexture();
- let line=0;
  for(const {cos,sin}of starCache.get(key)){
- const a=reducedMotion.matches?1:StarBreathing.factor(index,line,0,seconds);
- const b=reducedMotion.matches?1:StarBreathing.factor(index,line,1,seconds);
- // Keep the center and angle fixed; asymmetric endpoint lengths shift only the
- // midpoint of this individual beam, leaving its axis passing through the center.
- const scale=(a+b)/2,shift=radius*(b-a)/2;
- ctx.setTransform(cos*scale,sin*scale,-sin,cos,x+cos*shift,y+sin*shift);
- ctx.drawImage(texture,-padding-radius,-cy);line++;
+ ctx.setTransform(cos,sin,-sin,cos,x,y);
+ ctx.drawImage(texture,-padding-radius,-cy);
  }
  ctx.setTransform(1,0,0,1,0,0);
 }
@@ -72,7 +66,19 @@ function boundary(time=performance.now()){
  const t=Math.max(0,Math.min(1,(time-transition.start)/DURATION));
  return transition.from+(transition.to-transition.from)*ease(t);
 }
-function rowOffset(){return geometry?Math.floor(view.scrollTop*scrollScale*geometry.dpr/(geometry.rowPitch||geometry.pitch)):0}
+let scrollAnchor=null;
+function rowOffset(){
+ if(!geometry)return 0;
+ if(scrollAnchor&&Math.abs(view.scrollTop-scrollAnchor.actual)<.01)return scrollAnchor.row;
+ scrollAnchor=null;
+ return Math.floor(view.scrollTop*scrollScale*geometry.dpr/(geometry.rowPitch||geometry.pitch));
+}
+function scrollToRow(row){
+ row=Math.max(0,row);
+ view.scrollTop=row*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;
+ // Preserve logical precision after the browser rounds a huge compressed offset.
+ scrollAnchor={row,actual:view.scrollTop};
+}
 function updateExtent(total=count()){
  const g=geometry,rows=g.columns?Math.ceil(total/g.columns):0;
  const cssHeight=Math.max(g.physicalHeight,rows*(g.rowPitch||g.pitch)-((g.rowPitch||g.pitch)-g.cellSize))/g.dpr;
@@ -97,7 +103,7 @@ function measure(){
 function updateMetrics(){
  const unit=UNITS[zoom].name,amount=geometry.availableCells;
  document.querySelector('#resolution').textContent=`Resolution: 1 Cell (${cellSize} × ${cellSize} px) = 1 ${unit}`;
- document.querySelector('#unit').textContent=`1 Cell = 1 ${unit}`;
+ document.querySelector('#unit').textContent=`1 Cell = 1 ${['Yr','Mo','Day','Hr','Min','Sec'][zoom]}`;
  slider.value=zoom;
 }
 function ensureNowVisible(force=false){
@@ -106,7 +112,7 @@ function ensureNowVisible(force=false){
  const row=Math.floor(elapsed()/g.columns),top=rowOffset(),rows=Math.max(1,g.rows);
  if(!force&&row>=top&&row<top+rows)return;
  const next=Math.max(0,row-Math.floor(rows/2));
- view.scrollTop=next*(g.rowPitch||g.pitch)/g.dpr/scrollScale;
+ scrollToRow(next);
 }
 function setZoom(next){
  next=Math.max(0,Math.min(5,Math.round(next)));if(next===zoom)return;
@@ -116,7 +122,7 @@ function setZoom(next){
  updateMetrics();
  transition=reducedMotion.matches?null:{from,to:filled,start:performance.now()};
  updateExtent(Math.max(oldCount,count()));
- view.scrollTop=topRow*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;
+ scrollToRow(topRow);
  ensureNowVisible();
  draw();
 }
@@ -151,12 +157,12 @@ function visibleCells(){
 function paint(value){
  ctx.clearRect(0,0,canvas.width,canvas.height);
  const g=geometry;if(!g.columns)return;
- const firstRow=rowOffset(),visibleRows=g.rows,seconds=performance.now()/1000;
+ const firstRow=rowOffset(),visibleRows=g.rows;
  // One scalar boundary drives all particles; only viewport cells are rendered.
  // The empty lattice is fixed even when the time dataset is smaller than it.
  const cutoff=Math.floor(value);
  for(const {i,x,y,order}of visibleCells()){
- if(i<cutoff&&order)star(x,y,order,i,seconds);else if(i!==cutoff||now<timeline.birth)dot(x,y,theme==='dark'?'#222':'#ededed');
+ if(i<cutoff&&order)star(x,y,order);else if(i!==cutoff||now<timeline.birth)dot(x,y,theme==='dark'?'#222':'#ededed');
  }
  const active=now>=timeline.birth;
  if(!active&&!transition)return;
@@ -174,11 +180,11 @@ function scheduleFrame(){
  if(frame||document.hidden||document.querySelector('#life-dialog').open)return;
  frame=requestAnimationFrame(time=>{frame=0;if(document.hidden||document.querySelector('#life-dialog').open)return;if(time-lastPaint>=1000/30){lastPaint=time;draw()}else scheduleFrame()});
 }
-function draw(){
- if(!geometry||document.hidden||document.querySelector('#life-dialog').open)return;
+function draw(preview=false){
+ if(!geometry||document.hidden||(!preview&&document.querySelector('#life-dialog').open))return;
  if(transition&&performance.now()-transition.start>=DURATION){
  const top=rowOffset();transition=null;updateExtent();
- view.scrollTop=top*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;
+ scrollToRow(top);
  ensureNowVisible();
  }
  document.querySelector('#context').textContent='';
@@ -186,7 +192,7 @@ function draw(){
  const label=`${active?(elapsed()+1).toLocaleString('en-US'):'0'} / ${count().toLocaleString('en-US')} ${UNITS[zoom].name}${count()===1?'':'s'}`;
  const position=document.querySelector('#position');if(position.textContent!==label)position.textContent=label;
  const value=visualBoundary(boundary());paint(value);
- if(transition||!reducedMotion.matches)scheduleFrame();
+ if(transition)scheduleFrame();
 }
 slider.oninput=()=>setZoom(+slider.value);
 document.querySelector('#cell-size').onchange=e=>{cellSize=+e.target.value;measure();draw()};
@@ -202,7 +208,7 @@ view.tabIndex=0;
 // A focused range input can consume wheel gestures in some browsers. Let those
 // gestures browse the grid without changing its value.
 slider.addEventListener('wheel',e=>{e.preventDefault();view.scrollTop+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?view.clientHeight:1)},{passive:false});
-function resized(){const row=rowOffset();measure();view.scrollTop=row*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;draw()}
+function resized(){const row=rowOffset();measure();scrollToRow(row);draw()}
 new ResizeObserver(resized).observe(view);
 function watchDensity(){matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change',()=>{resized();watchDensity()},{once:true})}
 document.querySelector('#theme').onchange=e=>{theme=e.target.value;applyTheme();try{localStorage.setItem('extreme-calendar.theme',theme)}catch{}};
@@ -214,7 +220,7 @@ setInterval(()=>{
  if(!transition){
  const row=geometry.columns?Math.floor(filled/geometry.columns):0,top=rowOffset();
  const visible=row>=top&&row<top+geometry.rows;
- if(target!==filled){filled=target;updateExtent();view.scrollTop=top*(geometry.rowPitch||geometry.pitch)/geometry.dpr/scrollScale;if(visible)ensureNowVisible()}
+ if(target!==filled){filled=target;updateExtent();scrollToRow(top);if(visible)ensureNowVisible()}
  }
  else transition.to=target;
  draw();
@@ -227,4 +233,4 @@ document.querySelector('#life-dialog').addEventListener('close',()=>{now=Date.no
 
 setInterval(()=>{if(document.hidden||reducedMotion.matches)return;stageIconOrder=stageIconOrder%8+1;stageIcon()},650);
 
-window.addEventListener('star-blur-change',e=>{starBlur=Math.max(0,Math.min(100,+e.detail));beamCache.clear();draw()});
+window.addEventListener('star-blur-change',e=>{starBlur=Math.max(0,Math.min(100,+e.detail));beamCache.clear();draw(true)});

@@ -63,3 +63,36 @@ body.native-app:before{display:none}html:has(body.native-app){background:transpa
 .now-icon,body[data-theme="dark"] .now-icon{width:12px;height:12px}header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}#controls{display:flex;flex-wrap:nowrap;flex:initial;max-width:none;min-width:0;gap:12px}.scale-control{flex:1 1 320px;width:auto;min-width:160px;max-width:440px}#cell-control{flex:0 0 auto}#theme{flex:0 0 28px}.header-actions{margin:0;align-self:center;white-space:nowrap;gap:10px}#position{margin-right:2px;font-size:12px}.scale-label{padding:0 12px}.scale-control #unit{padding-right:12px}@media(max-width:760px){header{grid-template-columns:1fr;gap:10px}#controls{max-width:100%;flex-wrap:wrap}.scale-control{flex:1 1 200px;max-width:none}.header-actions{justify-self:end}}@media(min-width:761px){#controls{flex-wrap:nowrap}.scale-control{flex:1 1 260px}.header-actions{flex-wrap:nowrap}}
 
 #life-dialog .appearance-settings input[type="range"],body[data-theme="dark"] #life-dialog .appearance-settings input[type="range"]{display:block;appearance:none;-webkit-appearance:none;box-sizing:border-box;width:100%;min-width:0;max-width:none;height:28px;padding:0;margin:4px 0 14px;border:0;border-radius:0;background:transparent;box-shadow:none;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;outline-offset:2px}#life-dialog .appearance-settings input[type="range"]::-webkit-slider-runnable-track{height:2px;border:0;border-radius:2px;background:#8885}#life-dialog .appearance-settings input[type="range"]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:12px;height:12px;margin-top:-5px;border:0;border-radius:50%;background:var(--ink);box-shadow:none}#life-dialog .appearance-settings input[type="range"]::-moz-range-track{height:2px;border:0;background:#8885}#life-dialog .appearance-settings input[type="range"]::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--ink)}.appearance-settings label{user-select:none;-webkit-user-select:none}
+
+/* Keep the close control as a bare cross, including modal autofocus. */
+#life-dialog #life-close:focus,#life-dialog #life-close:focus-visible{outline:none;box-shadow:none;border:0;background:none}#life-dialog #life-close:focus-visible svg{opacity:.6}
+
+/* Avoid a clipped native select focus ring beside the Cell label. */
+#cell-control #cell-size:focus,#cell-control #cell-size:focus-visible{outline:none;box-shadow:none}#cell-control:has(#cell-size:focus-visible) .cell-label{color:var(--ink)}
+
+/* Unit text and live counts must not resize the track when the scale changes. */
+.scale-control{flex-basis:0;min-width:300px}.scale-control .scale-label{flex:0 0 52px;padding:0;justify-content:center}.scale-control #unit{flex:0 0 132px;width:132px;min-width:132px;padding:0 12px 0 8px;text-align:right}.scale-track{flex:1 1 0;min-width:70px}#position{display:inline-block;width:29ch;text-align:right;white-space:nowrap}
+@media(max-width:760px){.scale-control{flex:1 1 300px}}
+
+/* Separate label, scale, and value; ticks share the native thumb's travel. */
+.scale-control{display:grid;grid-template-columns:52px minmax(70px,1fr) 132px;column-gap:0}
+.scale-control .scale-label{width:52px;min-width:0}
+.scale-control #unit{width:132px;min-width:132px;text-align:left;padding:0 12px 0 8px}
+.scale-control .scale-track{width:100%;min-width:0;padding:0 12px}
+.scale-control #scale{display:block;width:100%;min-width:0;margin:0;padding:0;border:0}
+.scale-control .scale-ticks{display:block;left:14px;right:14px;top:50%;height:0;transform:none}
+.scale-control .scale-ticks span{position:absolute;top:0;transform:translate(-50%,-50%);display:block;width:3px;height:3px}
+.scale-control .scale-ticks span:nth-child(1){left:0%}
+.scale-control .scale-ticks span:nth-child(2){left:20%}
+.scale-control .scale-ticks span:nth-child(3){left:40%}
+.scale-control .scale-ticks span:nth-child(4){left:60%}
+.scale-control .scale-ticks span:nth-child(5){left:80%}
+.scale-control .scale-ticks span:nth-child(6){left:100%}
+.scale-control .scale-ticks span:before{display:block;width:3px;height:3px;margin:0}
+
+/* Trim unused value space without redistributing it into the scale. */
+.scale-control{grid-template-columns:52px minmax(70px,1fr) 112px;max-width:420px;min-width:280px}
+.scale-control #unit{width:112px;min-width:112px;padding-right:4px}
+@media(max-width:760px){.scale-control{flex-grow:0;flex-basis:calc(100% - 20px);max-width:calc(100% - 20px)}}
+
+.scale-control{grid-template-columns:52px minmax(70px,1fr) 96px;max-width:404px;min-width:264px}.scale-control #unit{width:96px;min-width:96px}

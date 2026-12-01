@@ -4,7 +4,7 @@
 
 Life Asterisk is a Mac desktop companion that turns the time you’ve lived into a field of stars. It starts with your birthday. Each stage of your life adds a new asterisk shape, building a personal pattern that grows with you.
 
-Move between years, months, days, hours, minutes, and seconds. Look back at a chapter, find where you are now, or leave it quietly on your desktop. Native frosted glass, gently breathing stars, and everything saved on your Mac. No account or internet connection needed.
+Move between years, months, days, hours, minutes, and seconds. Look back at a chapter, find where you are now, or leave it quietly on your desktop. Native frosted glass, softly glowing asterisks, and everything saved on your Mac. No account or internet connection needed.
 
 
 ![Life Asterisk in Dark Mode](docs/screenshots/timeline-dark.png)
@@ -34,9 +34,9 @@ To update, choose **Quit Life Asterisk**, get the latest source, and rebuild. Lo
 
 ### Your life, at different scales
 
-**Unit** changes the time represented by each cell, from one year down to one second. **Cell** changes its physical size, with 48px as the default. Scroll to explore; changing units keeps the present in view.
+**Unit** changes the time represented by each cell: Yr (year), Mo (month), Day, Hr (hour), Min (minute), and Sec (second). The track and its evenly spaced ticks stay fixed when you change units. **Cell** changes its physical size, with 48px as the default. Scroll to explore; changing units keeps the present in view.
 
-A filled cell takes the shape of its life stage. A solid dot marks the present, and muted dots continue toward your planned future dates. Each line breathes independently, with a soft glow that builds naturally where lines overlap.
+A filled cell takes the shape of its life stage. A solid dot marks the present, and muted dots continue toward your planned future dates. Each asterisk stays still, with a soft glow that builds naturally where lines overlap.
 
 ![Light Mode and timeline controls](docs/screenshots/timeline-light.png)
 
@@ -52,7 +52,7 @@ The calendar lets you jump directly to a month and year. A stage’s asterisk ga
 
 ![Date picker](docs/screenshots/date-picker.png)
 
-**Star blur** controls the softness of the stars, from 0% (crisp lines, no halo) to 100%. The bright core and glow are stronger at nonzero settings, while each endpoint keeps its independent breathing motion. The setting saves automatically.
+Open **Life stages** with the asterisk icon at the top right, then scroll below **Add stage / Save** to find **Asterisk glow**, above **Background opacity**. It adjusts the asterisks’ glow from 0% (crisp lines, no halo) to 100% (a softer, stronger halo). The bright core and glow are stronger at nonzero settings, while the geometry stays fixed. Drag the slider to preview the glow immediately on the grid behind the editor. The setting saves automatically.
 
 **Background opacity** ranges from 0% to 100%, including both endpoints, and adjusts the material without fading the stars or text. Changes save automatically. The title and close button stay visible while the list scrolls.
 
@@ -90,7 +90,7 @@ Feature screenshots above use the local web preview. The native app uses macOS g
 - Data stays on the device. Native and browser storage are separate. No cloud sync, import / export, or built-in backup. Stage edits require **Save**; blur, opacity, and mode changes save automatically.
 - This is a desktop window, not a system widget or live wallpaper. Desktop mode can be covered by other windows. No launch at login, automatic updates, notifications, or reminders.
 - Window size, position, and desktop mode are not restored after restart. Multi-display, full-screen, and Stage Manager combinations are not comprehensively tested.
-- Dense grids cost more to render. Visible cells and light textures are cached, animation is capped around 30fps, and pauses when settings are open or the page is hidden. Full occlusion detection and long-term power benchmarks are still pending.
+- Dense grids cost more to render. Visible cells and light textures are cached, scale transitions are capped around 30fps, and idle asterisks do not run a continuous animation loop. Full occlusion detection and long-term power benchmarks are still pending.
 
 [完整中文说明与使用限制](README.zh-CN.md#当前限制与注意事项)
 
